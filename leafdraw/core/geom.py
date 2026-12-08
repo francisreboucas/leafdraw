@@ -8,6 +8,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from leafdraw.i18n import tr
+
 Point = tuple[float, float]
 EPS = 1e-9
 
@@ -99,7 +101,7 @@ class Affine:
         dx, dy = p2[0] - p1[0], p2[1] - p1[1]
         n = math.hypot(dx, dy)
         if n < EPS:
-            raise ValueError("eixo de espelhamento degenerado")
+            raise ValueError(tr("eixo de espelhamento degenerado"))
         ux, uy = dx / n, dy / n
         a, b = 2 * ux * ux - 1, 2 * ux * uy
         d = 2 * uy * uy - 1

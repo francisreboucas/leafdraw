@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from leafdraw.core.catalog import ORIGENS
 from leafdraw.core.entities import HATCH_PATTERNS, Hatch, Plant, PlantingArea
+from leafdraw.i18n import tr
 
 
 @dataclass
@@ -77,13 +78,13 @@ def _n(v: float, decimals: int = 2) -> str:
 
 def to_csv(plants: list[PlantRow], areas: list[AreaRow]) -> str:
     """CSV com ';' e vírgula decimal (abre direto no Excel em pt-BR)."""
-    lines = ["Categoria;Nome popular;Nome científico;Origem;Altura (m);Copa (m);Isoladas;Em maciço;"
-             "Área de maciço (m²);Total (un)"]
+    lines = [";".join([tr("Categoria"), tr("Nome popular"), tr("Nome científico"), tr("Origem"), tr("Altura (m)"),
+                       tr("Copa (m)"), tr("Isoladas"), tr("Em maciço"), tr("Área de maciço (m²)"), tr("Total (un)")])]
     for r in plants:
-        lines.append(";".join([r.categoria, r.nome_popular, r.nome_cientifico, r.origem, _n(r.altura), _n(r.copa),
+        lines.append(";".join([tr(r.categoria), r.nome_popular, r.nome_cientifico, r.origem, _n(r.altura), _n(r.copa),
                                str(r.individual), str(r.massed), _n(r.massed_area), str(r.total)]))
-    lines.append(f";;;;;;;;Total de mudas;{sum(r.total for r in plants)}")
+    lines.append(";;;;;;;;" + tr("Total de mudas") + f";{sum(r.total for r in plants)}")
     if areas:
-        lines += ["", "Revestimento;Área (m²);Hachuras"]
+        lines += ["", ";".join([tr("Revestimento"), tr("Área (m²)"), tr("Hachuras")])]
         lines += [f"{a.label};{_n(a.area)};{a.count}" for a in areas]
     return "\r\n".join(lines) + "\r\n"

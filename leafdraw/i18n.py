@@ -61,7 +61,7 @@ def language() -> str:
 
 def tr(text: str) -> str:
     """Texto da interface no idioma atual (``text`` é o original em português)."""
-    if not _table:
+    if not _table or not text:
         return text
     out = _table.get(text)
     if out is None:

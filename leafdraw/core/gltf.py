@@ -24,6 +24,8 @@ from urllib.parse import unquote
 
 import numpy as np
 
+from leafdraw.i18n import tr
+
 GLB_MAGIC = 0x46546C67  # "glTF"
 CHUNK_JSON = 0x4E4F534A
 CHUNK_BIN = 0x004E4942
@@ -83,7 +85,7 @@ def _read_file(path: Path) -> tuple[dict, bytes | None]:
     try:
         return json.loads(data.decode("utf-8")), None
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise GltfError(f"{path.name}: não é um arquivo glTF") from exc
+        raise GltfError(tr("{name}: não é um arquivo glTF").format(name=path.name)) from exc
 
 
 def load_model(path: str | Path, normalize: bool = True) -> Model:
@@ -151,11 +153,11 @@ def parse(doc: dict, binary: bytes | None = None, base_dir: Path | None = None, 
 def _reader_for(doc: dict, binary: bytes | None, base_dir: Path | None) -> "_Reader":
     version = str(doc.get("asset", {}).get("version", ""))
     if not version.startswith("2"):
-        raise GltfError(f"versão glTF {version or '?'} não suportada (use glTF 2.0)")
+        raise GltfError(tr("versão glTF {version} não suportada (use glTF 2.0)").format(version=version or '?'))
     missing = set(doc.get("extensionsRequired", [])) - SUPPORTED_EXT
     if missing:
-        raise GltfError("extensões não suportadas: " + ", ".join(sorted(missing))
-                        + " (exporte o modelo sem compressão)")
+        raise GltfError(tr("extensões não suportadas: {names} (exporte o modelo sem compressão)")
+                        .format(names=", ".join(sorted(missing))))
     return _Reader(doc, binary, base_dir)
 
 
@@ -168,7 +170,7 @@ def _collect(doc: dict, reader: "_Reader") -> list[tuple]:
             if piece is not None:
                 items.append((node, p.get("material", -1), piece, matrix))
     if not items:
-        raise GltfError("o modelo não tem triângulos")
+        raise GltfError(tr("o modelo não tem triângulos"))
     return items
 
 
@@ -239,10 +241,10 @@ def _assemble(items: list, material: Material) -> Primitive:
 
 def _split_glb(data: bytes) -> tuple[dict, bytes | None]:
     if len(data) < 20:
-        raise GltfError("arquivo .glb truncado")
+        raise GltfError(tr("arquivo .glb truncado"))
     magic, version, length = struct.unpack_from("<III", data, 0)
     if magic != GLB_MAGIC or version != 2:
-        raise GltfError("cabeçalho .glb inválido (use glTF 2.0)")
+        raise GltfError(tr("cabeçalho .glb inválido (use glTF 2.0)"))
     doc, binary, off = None, None, 12
     while off + 8 <= min(length, len(data)):
         size, kind = struct.unpack_from("<II", data, off)
@@ -253,7 +255,7 @@ def _split_glb(data: bytes) -> tuple[dict, bytes | None]:
             binary = chunk
         off += 8 + size
     if doc is None:
-        raise GltfError("o .glb não tem o bloco JSON")
+        raise GltfError(tr("o .glb não tem o bloco JSON"))
     return doc, binary
 
 
@@ -290,7 +292,7 @@ def _mesh_nodes(doc: dict):
     while stack:
         i, parent, depth = stack.pop()
         if depth > 64:
-            raise GltfError("hierarquia de nós cíclica ou profunda demais")
+            raise GltfError(tr("hierarquia de nós cíclica ou profunda demais"))
         node = nodes[i]
         local = _node_matrix(node)
         m = parent if local is None else parent @ local
@@ -313,7 +315,7 @@ class _Reader:
             uri = b.get("uri")
             if uri is None:
                 if self.binary is None:
-                    raise GltfError("buffer sem dados")
+                    raise GltfError(tr("buffer sem dados"))
                 data = self.binary
             else:
                 data = self._uri(uri)
@@ -324,10 +326,10 @@ class _Reader:
         if uri.startswith("data:"):
             return base64.b64decode(uri.split(",", 1)[1])
         if self.base_dir is None:
-            raise GltfError(f"arquivo externo {uri!r} sem pasta de origem")
+            raise GltfError(tr("arquivo externo {uri!r} sem pasta de origem").format(uri=uri))
         p = (self.base_dir / unquote(uri)).resolve()
         if not p.is_file():
-            raise GltfError(f"arquivo externo não encontrado: {uri}")
+            raise GltfError(tr("arquivo externo não encontrado: {uri}").format(uri=uri))
         return p.read_bytes()
 
     def view(self, i: int) -> tuple[bytes, int, int, int]:
@@ -337,7 +339,7 @@ class _Reader:
     def accessor(self, i: int) -> np.ndarray:
         a = self.doc["accessors"][i]
         if "sparse" in a:
-            raise GltfError("accessors esparsos não são suportados")
+            raise GltfError(tr("accessors esparsos não são suportados"))
         ncomp = COMPONENTS[a["type"]]
         ctype = a["componentType"]
         dtype = DTYPES[ctype]
@@ -349,7 +351,7 @@ class _Reader:
         item = dtype.itemsize * ncomp
         stride = stride or item
         if count and off + stride * (count - 1) + item > len(data):
-            raise GltfError("accessor fora dos limites do buffer")
+            raise GltfError(tr("accessor fora dos limites do buffer"))
         # visão direta sobre o buffer (sem cópia); quem junta as peças copia uma vez só
         raw = np.ndarray((count, ncomp), dtype=dtype, buffer=data, offset=off, strides=(stride, dtype.itemsize))
         if ctype == 5126:
@@ -402,7 +404,7 @@ class _Reader:
         if len(idx) == 0:
             return None
         if idx.max() >= n:
-            raise GltfError("índice de vértice fora dos limites")
+            raise GltfError(tr("índice de vértice fora dos limites"))
         uv = self.accessor(attrs["TEXCOORD_0"])[:, :2] if "TEXCOORD_0" in attrs else np.zeros((n, 2))
         nrm = self.accessor(attrs["NORMAL"])[:, :3] if "NORMAL" in attrs else None
         return pos, nrm, uv, idx
@@ -441,7 +443,7 @@ def _normalized(model: Model) -> Model:
     center = np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]])
     radius = max(size[0], size[1]) / 2
     if radius < 1e-9 or size[2] < 1e-9:
-        raise GltfError("o modelo é plano ou vazio")
+        raise GltfError(tr("o modelo é plano ou vazio"))
     k = np.array([1 / radius, 1 / radius, 1 / size[2]])
     prims = []
     for p in model.primitives:
@@ -470,7 +472,7 @@ def cached_model(path: str | Path) -> tuple[Model | None, str]:
     try:
         st = p.stat()
     except OSError:
-        return None, f"arquivo não encontrado: {p}"
+        return None, tr("arquivo não encontrado: {p}").format(p=p)
     stamp = (st.st_size, st.st_mtime_ns)
     hit = _CACHE.get(key)
     if hit is not None and hit[0] == stamp:

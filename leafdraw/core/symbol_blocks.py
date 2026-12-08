@@ -10,6 +10,7 @@ import math
 from ezdxf import disassemble
 
 from leafdraw.core.catalog import Drawing
+from leafdraw.i18n import tr
 
 MODEL_SPACE = "*Model_Space"
 SKIP_TYPES = {"TEXT", "MTEXT", "ATTRIB", "ATTDEF", "DIMENSION", "POINT", "IMAGE", "WIPEOUT", "VIEWPORT"}
@@ -32,20 +33,20 @@ def block_drawing(drawing, block_name: str, kind: str) -> Drawing:
     """Converte o bloco (ou ``MODEL_SPACE``) em desenho normalizado. ``kind``: "planta" | "vista"."""
     source = drawing.modelspace() if block_name == MODEL_SPACE else drawing.blocks.get(block_name)
     if source is None:
-        raise ValueError(f"Bloco {block_name!r} não encontrado.")
+        raise ValueError(tr("Bloco {block_name!r} não encontrado.").format(block_name=block_name))
     ents = [e for e in disassemble.recursive_decompose(source) if e.dxftype() not in SKIP_TYPES]
     paths = []
     for path in disassemble.to_paths(disassemble.to_primitives(ents)):
         paths += list(path.sub_paths()) if path.has_sub_paths else [path]
     verts = [v for p in paths for v in p.control_vertices()]
     if not verts:
-        raise ValueError("O bloco não tem linhas que possam ser usadas como símbolo.")
+        raise ValueError(tr("O bloco não tem linhas que possam ser usadas como símbolo."))
     xs, ys = [v.x for v in verts], [v.y for v in verts]
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
     w, h = x1 - x0, y1 - y0
     size = max(w, h)
     if size <= 1e-12 or (kind == "vista" and (w <= size * 1e-3 or h <= size * 1e-3)):
-        raise ValueError("O bloco não tem largura e altura.")
+        raise ValueError(tr("O bloco não tem largura e altura."))
     if kind == "planta":
         cx, cy, s = (x0 + x1) / 2, (y0 + y1) / 2, size / 2
 
@@ -72,8 +73,8 @@ def block_drawing(drawing, block_name: str, kind: str) -> Drawing:
             continue
         total += len(clean)
         if total > MAX_POINTS:
-            raise ValueError("Bloco muito detalhado para símbolo (limite de 8.000 vértices).")
+            raise ValueError(tr("Bloco muito detalhado para símbolo (limite de 8.000 vértices)."))
         out.append((closed and len(clean) >= 3, tuple(clean)))
     if not out:
-        raise ValueError("O bloco não tem linhas que possam ser usadas como símbolo.")
+        raise ValueError(tr("O bloco não tem linhas que possam ser usadas como símbolo."))
     return tuple(out)

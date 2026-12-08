@@ -23,10 +23,11 @@ from leafdraw.core.elevation import compute_elevation, marker_geometry, title_po
 from leafdraw.core.geom import Affine
 from leafdraw.core.layers import Layer
 from leafdraw.core.terrain import document_terrain
+from leafdraw.i18n import tr
 
 # $INSUNITS -> metros
 UNIT_FACTORS = {1: 0.0254, 2: 0.3048, 4: 0.001, 5: 0.01, 6: 1.0, 14: 0.1}
-UNIT_NAMES = {4: "milímetros", 5: "centímetros", 6: "metros", 1: "polegadas", 2: "pés", 14: "decímetros"}
+UNIT_NAMES = {4: tr("milímetros"), 5: tr("centímetros"), 6: tr("metros"), 1: tr("polegadas"), 2: tr("pés"), 14: tr("decímetros")}
 PLANT_BLOCK_PREFIX = "LD_"
 MAX_DEPTH = 12
 WHITE = "#e6e6e6"  # ACI 7 (branco/preto) no fundo escuro
@@ -506,5 +507,5 @@ def _export_elevation(msp, ev: ElevationView, attribs: dict, doc, catalog):
     if data.profile:
         msp.add_lwpolyline(data.profile, dxfattribs={**attribs, "const_width": h * 0.08})
     tx, ty = title_position(ev, data)
-    msp.add_text(f"VISTA {ev.name}", height=h, dxfattribs={**attribs, "insert": (tx, ty), "halign": 1,
+    msp.add_text(tr("VISTA {name}").format(name=ev.name), height=h, dxfattribs={**attribs, "insert": (tx, ty), "halign": 1,
                                                             "align_point": (tx, ty)})
