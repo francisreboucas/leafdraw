@@ -18,7 +18,7 @@ from leafdraw.core.document import Document
 from leafdraw.core.dxf_io import dwg_supported, export_dxf, import_drawing, read_drawing
 from leafdraw.core.fileio import EXTENSION, load_document, save_document, used_species
 from leafdraw.core.schedule import area_schedule, plant_schedule, to_csv
-from leafdraw.i18n import tr
+from leafdraw.i18n import available_languages, language, save_language, tr
 from leafdraw.ui import tools as T
 from leafdraw.ui.about_dialog import AboutDialog
 from leafdraw.ui.catalog_dialog import CatalogDialog
@@ -330,6 +330,15 @@ class MainWindow(QMainWindow):
 
         m = mb.addMenu(tr("Aj&uda"))
         m.addAction(self._action(tr("&Comandos e atalhos"), self.show_commands_help))
+        lm = m.addMenu(tr("&Idioma"))
+        self.lang_group = QActionGroup(self)
+        for code, name in available_languages().items():
+            a = QAction(name, self)
+            a.setCheckable(True)
+            a.setChecked(code == language())
+            a.triggered.connect(lambda _c=False, c=code: self.set_ui_language(c))
+            self.lang_group.addAction(a)
+            lm.addAction(a)
         m.addAction(self._action(tr("&Sobre o LeafDraw"), self.about))
 
         def toolbar(title, name, actions, area=Qt.ToolBarArea.TopToolBarArea):
@@ -721,6 +730,11 @@ class MainWindow(QMainWindow):
 
     def _last_dir(self) -> str:
         return QSettings().value("last_dir", os.path.expanduser("~"))
+
+    def set_ui_language(self, code: str):
+        """Grava o idioma; a interface muda na próxima execução (parte dos textos é montada ao importar os módulos)."""
+        save_language(code)
+        QMessageBox.information(self, tr("Idioma"), tr("O idioma muda na próxima vez que o LeafDraw for iniciado."))
 
     def about(self):
         AboutDialog(self, self.view3d.gl_info).exec()
