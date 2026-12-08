@@ -17,10 +17,11 @@ from leafdraw.core.commands import ReplaceSheets
 from leafdraw.core.sheets import (PAPER_SIZES, STANDARD_SCALES, NorthElement, PlantTableElement, ScaleBarElement,
                                   Sheet, SheetElement, TextElement, TitleBlockElement, ViewportElement,
                                   default_sheet, fit_scale, new_id, nice_bar_length)
+from leafdraw.i18n import tr
 from leafdraw.ui.render import RenderContext, draw_element, draw_sheet, plant_table_height
 from leafdraw.ui.viewport2d import zoom_about
 
-ORIENTATIONS = {"landscape": "Paisagem", "portrait": "Retrato"}
+ORIENTATIONS = {"landscape": tr("Paisagem"), "portrait": tr("Retrato")}
 HANDLE_PX = 9
 SNAP_MM = 0.5
 
@@ -161,7 +162,7 @@ class ElementItem(QGraphicsItem):
             new, self.temp, mode = self.temp, None, self._mode
             self._mode = None
             if new is not None and new != self.el:
-                self.c.commit_element(new, "Redimensionar elemento" if mode == "resize" else "Mover vista")
+                self.c.commit_element(new, tr("Redimensionar elemento") if mode == "resize" else tr("Mover vista"))
             else:
                 self.invalidate()
             return
@@ -182,7 +183,7 @@ class ElementItem(QGraphicsItem):
         i = min(range(len(scales)), key=lambda j: abs(scales[j] - self.el.scale))
         i = max(0, min(len(scales) - 1, i + (1 if e.delta() < 0 else -1)))
         if scales[i] != self.el.scale:
-            self.c.commit_element(replace(self.el, scale=scales[i]), f"Escala 1:{scales[i]}")
+            self.c.commit_element(replace(self.el, scale=scales[i]), tr("Escala 1:{scale}").format(scale=scales[i]))
         e.accept()
 
 
@@ -234,9 +235,9 @@ class PaperView(QGraphicsView):
 
 
 class NewSheetDialog(QDialog):
-    def __init__(self, parent=None, name="Planta de paisagismo"):
+    def __init__(self, parent=None, name=tr("Planta de paisagismo")):
         super().__init__(parent)
-        self.setWindowTitle("Nova folha")
+        self.setWindowTitle(tr("Nova folha"))
         self.name = QLineEdit(name)
         self.paper = QComboBox()
         for p, (w, h) in PAPER_SIZES.items():
@@ -246,9 +247,9 @@ class NewSheetDialog(QDialog):
         for k, v in ORIENTATIONS.items():
             self.orient.addItem(v, k)
         form = QFormLayout(self)
-        form.addRow("Título da prancha", self.name)
-        form.addRow("Papel", self.paper)
-        form.addRow("Orientação", self.orient)
+        form.addRow(tr("Título da prancha"), self.name)
+        form.addRow(tr("Papel"), self.paper)
+        form.addRow(tr("Orientação"), self.orient)
         bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
@@ -277,11 +278,11 @@ class SheetComposer(QWidget):
         left = QWidget()
         lv = QVBoxLayout(left)
         lv.setContentsMargins(0, 0, 0, 0)
-        lv.addWidget(QLabel("Folhas"))
+        lv.addWidget(QLabel(tr("Folhas")))
         lv.addWidget(self.list)
         row1, row2 = QHBoxLayout(), QHBoxLayout()
-        for row, text, slot in ((row1, "Nova…", self.new_sheet), (row1, "Duplicar", self.duplicate_sheet),
-                                (row2, "Excluir", self.delete_sheet), (row2, "▲", lambda: self.move_sheet(-1)),
+        for row, text, slot in ((row1, tr("Nova…"), self.new_sheet), (row1, tr("Duplicar"), self.duplicate_sheet),
+                                (row2, tr("Excluir"), self.delete_sheet), (row2, "▲", lambda: self.move_sheet(-1)),
                                 (row2, "▼", lambda: self.move_sheet(1))):
             b = QPushButton(text)
             b.clicked.connect(slot)
@@ -295,28 +296,28 @@ class SheetComposer(QWidget):
         self.view = PaperView()
         self.view.setScene(self.scene)
         self.toolbar = QToolBar()
-        for text, slot in (("Janela 2D", self.add_viewport), ("Janela 3D", lambda: self.add_viewport(mode="3d")),
-                           ("Carimbo", lambda: self.add_element(TitleBlockElement, w=180, h=56)),
-                           ("Quadro de vegetação", lambda: self.add_element(PlantTableElement, w=180, h=60)),
-                           ("Texto", lambda: self.add_element(TextElement, w=60, h=8)),
-                           ("Norte", lambda: self.add_element(NorthElement, w=20, h=25)),
-                           ("Escala gráfica", self.add_scalebar)):
+        for text, slot in ((tr("Janela 2D"), self.add_viewport), (tr("Janela 3D"), lambda: self.add_viewport(mode="3d")),
+                           (tr("Carimbo"), lambda: self.add_element(TitleBlockElement, w=180, h=56)),
+                           (tr("Quadro de vegetação"), lambda: self.add_element(PlantTableElement, w=180, h=60)),
+                           (tr("Texto"), lambda: self.add_element(TextElement, w=60, h=8)),
+                           (tr("Norte"), lambda: self.add_element(NorthElement, w=20, h=25)),
+                           (tr("Escala gráfica"), self.add_scalebar)):
             self.toolbar.addAction(text, slot)
         self.toolbar.addSeparator()
-        self.toolbar.addAction("Excluir elemento", self.delete_selected)
-        self.toolbar.addAction("Ajustar zoom", self.fit_view)
+        self.toolbar.addAction(tr("Excluir elemento"), self.delete_selected)
+        self.toolbar.addAction(tr("Ajustar zoom"), self.fit_view)
         self.toolbar.addSeparator()
-        self.toolbar.addAction("PDF desta folha…", lambda: self.export_pdf(all_sheets=False))
-        self.toolbar.addAction("PDF de todas…", lambda: self.export_pdf(all_sheets=True))
-        self.toolbar.addAction("Imprimir…", self.print_sheets)
+        self.toolbar.addAction(tr("PDF desta folha…"), lambda: self.export_pdf(all_sheets=False))
+        self.toolbar.addAction(tr("PDF de todas…"), lambda: self.export_pdf(all_sheets=True))
+        self.toolbar.addAction(tr("Imprimir…"), self.print_sheets)
         center = QWidget()
         cv = QVBoxLayout(center)
         cv.setContentsMargins(0, 0, 0, 0)
         cv.setSpacing(0)
         cv.addWidget(self.toolbar)
         cv.addWidget(self.view)
-        self.hint = QLabel("Arraste para mover · alça azul redimensiona · Ctrl+arrastar/Ctrl+roda numa janela "
-                           "de vista: pan/escala · duplo clique abre a região no Modelo · Del exclui")
+        self.hint = QLabel(tr("Arraste para mover · alça azul redimensiona · Ctrl+arrastar/Ctrl+roda numa janela "
+                           "de vista: pan/escala · duplo clique abre a região no Modelo · Del exclui"))
         self.hint.setStyleSheet("color: #9aa5b1; padding: 2px 6px;")
         cv.addWidget(self.hint)
 
@@ -395,7 +396,7 @@ class SheetComposer(QWidget):
         self.items.clear()
         sh = self.sheet()
         if sh is None:
-            self.scene.addText("Nenhuma folha. Clique em \"Nova…\" para criar uma prancha.")
+            self.scene.addText(tr("Nenhuma folha. Clique em \"Nova…\" para criar uma prancha."))
             return
         W, H = sh.size
         self.scene.setSceneRect(QRectF(-W * 0.2, -H * 0.2, W * 1.4, H * 1.4))
@@ -452,39 +453,39 @@ class SheetComposer(QWidget):
         if moved:
             for el in moved:
                 sh = sh.with_element(el)
-            self._replace_sheet(sh, f"Mover {len(moved)} elemento(s)")
+            self._replace_sheet(sh, tr("Mover {n} elemento(s)").format(n=len(moved)))
 
     def new_sheet(self):
-        dlg = NewSheetDialog(self, f"Planta de paisagismo {len(self.doc.sheets) + 1:02d}" if self.doc.sheets
-                             else "Planta de paisagismo")
+        dlg = NewSheetDialog(self, tr("Planta de paisagismo {n:02d}").format(n=len(self.doc.sheets) + 1) if self.doc.sheets
+                             else tr("Planta de paisagismo"))
         if not dlg.exec():
             return
-        sh = default_sheet(self.doc.bounds(), dlg.name.text().strip() or "Folha", dlg.paper.currentData(),
+        sh = default_sheet(self.doc.bounds(), dlg.name.text().strip() or tr("Folha"), dlg.paper.currentData(),
                            dlg.orient.currentData())
         self.current_id = sh.id
-        self.doc.undo_stack.push(ReplaceSheets(self.doc, [*self.doc.sheets, sh], "Nova folha"))
+        self.doc.undo_stack.push(ReplaceSheets(self.doc, [*self.doc.sheets, sh], tr("Nova folha")))
         self.fit_view()
 
     def duplicate_sheet(self):
         sh = self.sheet()
         if sh is None:
             return
-        dup = replace(sh, id=new_id(), name=f"{sh.name} (cópia)",
+        dup = replace(sh, id=new_id(), name=tr("{name} (cópia)").format(name=sh.name),
                       elements=[replace(e, id=new_id()) for e in sh.elements])
         i = self.doc.sheets.index(sh)
         sheets = [*self.doc.sheets[: i + 1], dup, *self.doc.sheets[i + 1:]]
         self.current_id = dup.id
-        self.doc.undo_stack.push(ReplaceSheets(self.doc, sheets, "Duplicar folha"))
+        self.doc.undo_stack.push(ReplaceSheets(self.doc, sheets, tr("Duplicar folha")))
 
     def delete_sheet(self):
         sh = self.sheet()
         if sh is None:
             return
-        if QMessageBox.question(self, "Folhas", f"Excluir a folha \"{sh.name}\"?") != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, tr("Folhas"), tr("Excluir a folha \"{name}\"?").format(name=sh.name)) != QMessageBox.StandardButton.Yes:
             return
         self.current_id = None
         self.doc.undo_stack.push(ReplaceSheets(self.doc, [s for s in self.doc.sheets if s.id != sh.id],
-                                               "Excluir folha"))
+                                               tr("Excluir folha")))
 
     def move_sheet(self, step: int):
         sh = self.sheet()
@@ -495,7 +496,7 @@ class SheetComposer(QWidget):
         j = i + step
         if 0 <= j < len(sheets):
             sheets[i], sheets[j] = sheets[j], sheets[i]
-            self.doc.undo_stack.push(ReplaceSheets(self.doc, sheets, "Reordenar folhas"))
+            self.doc.undo_stack.push(ReplaceSheets(self.doc, sheets, tr("Reordenar folhas")))
 
     def _free_spot(self) -> tuple[float, float]:
         fx, fy, _fw, _fh = self.sheet().frame_rect()
@@ -510,7 +511,7 @@ class SheetComposer(QWidget):
                 return
         x, y = self._free_spot()
         el = cls(x=x, y=y, **kw)
-        self._replace_sheet(sh.with_element(el), f"Adicionar {cls.label.lower()}")
+        self._replace_sheet(sh.with_element(el), tr("Adicionar {element}").format(element=cls.label.lower()))
         self._select(el.id)
 
     def add_viewport(self, mode: str = "2d"):
@@ -528,7 +529,7 @@ class SheetComposer(QWidget):
         if mode == "3d" and self.current_camera:
             vp.camera = self.current_camera()
             vp.frame = True
-        self._replace_sheet(sh.with_element(vp), "Adicionar janela de vista")
+        self._replace_sheet(sh.with_element(vp), tr("Adicionar janela de vista"))
         self._select(vp.id)
 
     def add_scalebar(self):
@@ -543,7 +544,7 @@ class SheetComposer(QWidget):
             return
         for eid in ids:
             sh = sh.without_element(eid)
-        self._replace_sheet(sh, f"Excluir {len(ids)} elemento(s)")
+        self._replace_sheet(sh, tr("Excluir {n} elemento(s)").format(n=len(ids)))
 
     def _select(self, eid: str):
         self.scene.clearSelection()
@@ -576,43 +577,43 @@ class SheetComposer(QWidget):
         if len(sel) == 1:
             self._element_form(sh, sel[0].el)
         elif sel:
-            self.props_title.setText(f"{len(sel)} elementos selecionados")
+            self.props_title.setText(tr("{n} elementos selecionados").format(n=len(sel)))
         else:
             self._sheet_form(sh)
 
     def _sheet_form(self, sh: Sheet):
-        self.props_title.setText("Folha")
+        self.props_title.setText(tr("Folha"))
         name = QLineEdit(sh.name)
         name.editingFinished.connect(lambda: name.text().strip() != sh.name and self._replace_sheet(
-            replace(sh, name=name.text().strip() or sh.name), "Renomear folha"))
-        self.form.addRow("Título", name)
+            replace(sh, name=name.text().strip() or sh.name), tr("Renomear folha")))
+        self.form.addRow(tr("Título"), name)
         paper = QComboBox()
         for p in PAPER_SIZES:
             paper.addItem(p, p)
         paper.setCurrentText(sh.paper)
-        paper.activated.connect(lambda i: self._replace_sheet(replace(sh, paper=paper.itemData(i)), "Papel"))
-        self.form.addRow("Papel", paper)
+        paper.activated.connect(lambda i: self._replace_sheet(replace(sh, paper=paper.itemData(i)), tr("Papel")))
+        self.form.addRow(tr("Papel"), paper)
         orient = QComboBox()
         for k, v in ORIENTATIONS.items():
             orient.addItem(v, k)
         orient.setCurrentIndex(list(ORIENTATIONS).index(sh.orientation))
         orient.activated.connect(lambda i: self._replace_sheet(replace(sh, orientation=orient.itemData(i)),
-                                                               "Orientação"))
-        self.form.addRow("Orientação", orient)
+                                                               tr("Orientação")))
+        self.form.addRow(tr("Orientação"), orient)
         W, H = sh.size
-        self.form.addRow("Tamanho", QLabel(f"{W:.0f} × {H:.0f} mm"))
-        btn = QPushButton("Dados do projeto (carimbo)…")
+        self.form.addRow(tr("Tamanho"), QLabel(f"{W:.0f} × {H:.0f} mm"))
+        btn = QPushButton(tr("Dados do projeto (carimbo)…"))
         btn.clicked.connect(self.editProjectRequested)
         self.form.addRow(btn)
 
     def _element_form(self, sh: Sheet, el: SheetElement):
         self.props_title.setText(el.label)
         commit = self.commit_element
-        for attr, label in (("x", "X"), ("y", "Y"), ("w", "Largura"), ("h", "Altura")):
+        for attr, label in (("x", "X"), ("y", "Y"), ("w", tr("Largura")), ("h", tr("Altura"))):
             if attr == "h" and isinstance(el, PlantTableElement):
                 continue
             s = _mm_spin(getattr(el, attr), 0 if attr in "xy" else 5)
-            s.valueChanged.connect(lambda v, a=attr: commit(replace(el, **{a: v}), "Posição/tamanho"))
+            s.valueChanged.connect(lambda v, a=attr: commit(replace(el, **{a: v}), tr("Posição/tamanho")))
             self.form.addRow(label, s)
 
         if isinstance(el, ViewportElement):
@@ -629,86 +630,86 @@ class SheetComposer(QWidget):
                 except ValueError:
                     return
                 if v > 0 and v != el.scale:
-                    commit(replace(el, scale=v), f"Escala 1:{v}")
+                    commit(replace(el, scale=v), tr("Escala 1:{scale}").format(scale=v))
 
             scale.activated.connect(lambda _i: set_scale())
             scale.lineEdit().editingFinished.connect(set_scale)
-            self.form.addRow("Escala", scale)
+            self.form.addRow(tr("Escala"), scale)
             if el.mode == "2d":
                 cx = _mm_spin(el.center[0], -1e7, 1e7, " m", 2)
                 cy = _mm_spin(el.center[1], -1e7, 1e7, " m", 2)
-                cx.valueChanged.connect(lambda v: commit(replace(el, center=(v, el.center[1])), "Centro da vista"))
-                cy.valueChanged.connect(lambda v: commit(replace(el, center=(el.center[0], v)), "Centro da vista"))
-                self.form.addRow("Centro X", cx)
-                self.form.addRow("Centro Y", cy)
-                fit = QPushButton("Enquadrar todo o desenho")
+                cx.valueChanged.connect(lambda v: commit(replace(el, center=(v, el.center[1])), tr("Centro da vista")))
+                cy.valueChanged.connect(lambda v: commit(replace(el, center=(el.center[0], v)), tr("Centro da vista")))
+                self.form.addRow(tr("Centro X"), cx)
+                self.form.addRow(tr("Centro Y"), cy)
+                fit = QPushButton(tr("Enquadrar todo o desenho"))
                 fit.clicked.connect(lambda: self._fit_viewport(el))
                 self.form.addRow(fit)
             else:
-                cam = QPushButton("Usar a câmera atual do 3D")
+                cam = QPushButton(tr("Usar a câmera atual do 3D"))
                 cam.clicked.connect(lambda: self.current_camera and commit(
-                    replace(el, camera=self.current_camera()), "Câmera da vista 3D"))
+                    replace(el, camera=self.current_camera()), tr("Câmera da vista 3D")))
                 self.form.addRow(cam)
-            frame = QCheckBox("Moldura")
+            frame = QCheckBox(tr("Moldura"))
             frame.setChecked(el.frame)
-            frame.toggled.connect(lambda v: commit(replace(el, frame=v), "Moldura"))
+            frame.toggled.connect(lambda v: commit(replace(el, frame=v), tr("Moldura")))
             self.form.addRow(frame)
             if el.mode == "2d":
-                self.form.addRow(QLabel("Camadas visíveis nesta vista:"))
+                self.form.addRow(QLabel(tr("Camadas visíveis nesta vista:")))
                 for lid, layer in self.doc.layers.items():
                     cb = QCheckBox(layer.name)
                     cb.setChecked(lid not in el.hidden_layers)
                     cb.toggled.connect(lambda on, l=lid: commit(replace(el, hidden_layers=sorted(
-                        (set(el.hidden_layers) - {l}) if on else (set(el.hidden_layers) | {l}))), "Camadas da vista"))
+                        (set(el.hidden_layers) - {l}) if on else (set(el.hidden_layers) | {l}))), tr("Camadas da vista")))
                     self.form.addRow(cb)
         elif isinstance(el, TitleBlockElement):
-            btn = QPushButton("Editar dados do projeto…")
+            btn = QPushButton(tr("Editar dados do projeto…"))
             btn.clicked.connect(self.editProjectRequested)
             self.form.addRow(btn)
-            self.form.addRow(QLabel("Conteúdo = título da folha; escala = 1ª janela de vista."))
+            self.form.addRow(QLabel(tr("Conteúdo = título da folha; escala = 1ª janela de vista.")))
         elif isinstance(el, PlantTableElement):
             title = QLineEdit(el.title)
-            title.editingFinished.connect(lambda: commit(replace(el, title=title.text()), "Título do quadro"))
-            self.form.addRow("Título", title)
+            title.editingFinished.connect(lambda: commit(replace(el, title=title.text()), tr("Título do quadro")))
+            self.form.addRow(tr("Título"), title)
             th = _mm_spin(el.text_height, 1, 20)
-            th.valueChanged.connect(lambda v: commit(replace(el, text_height=v), "Altura do texto"))
-            self.form.addRow("Altura do texto", th)
-            areas = QCheckBox("Incluir revestimentos (hachuras)")
+            th.valueChanged.connect(lambda v: commit(replace(el, text_height=v), tr("Altura do texto")))
+            self.form.addRow(tr("Altura do texto"), th)
+            areas = QCheckBox(tr("Incluir revestimentos (hachuras)"))
             areas.setChecked(el.show_areas)
-            areas.toggled.connect(lambda v: commit(replace(el, show_areas=v), "Revestimentos"))
+            areas.toggled.connect(lambda v: commit(replace(el, show_areas=v), tr("Revestimentos")))
             self.form.addRow(areas)
         elif isinstance(el, TextElement):
             text = QLineEdit(el.text.replace("\n", "\\n"))
-            text.setToolTip("Use \\n para quebrar linha")
-            text.editingFinished.connect(lambda: commit(replace(el, text=text.text().replace("\\n", "\n")), "Texto"))
-            self.form.addRow("Texto", text)
+            text.setToolTip(tr("Use \\n para quebrar linha"))
+            text.editingFinished.connect(lambda: commit(replace(el, text=text.text().replace("\\n", "\n")), tr("Texto")))
+            self.form.addRow(tr("Texto"), text)
             th = _mm_spin(el.text_height, 1, 100)
-            th.valueChanged.connect(lambda v: commit(replace(el, text_height=v), "Altura do texto"))
-            self.form.addRow("Altura", th)
-            bold = QCheckBox("Negrito")
+            th.valueChanged.connect(lambda v: commit(replace(el, text_height=v), tr("Altura do texto")))
+            self.form.addRow(tr("Altura"), th)
+            bold = QCheckBox(tr("Negrito"))
             bold.setChecked(el.bold)
-            bold.toggled.connect(lambda v: commit(replace(el, bold=v), "Negrito"))
+            bold.toggled.connect(lambda v: commit(replace(el, bold=v), tr("Negrito")))
             self.form.addRow(bold)
         elif isinstance(el, NorthElement):
             rot = _mm_spin(el.rotation, -360, 360, "°", 1)
-            rot.valueChanged.connect(lambda v: commit(replace(el, rotation=v), "Rotação do norte"))
-            self.form.addRow("Rotação", rot)
+            rot.valueChanged.connect(lambda v: commit(replace(el, rotation=v), tr("Rotação do norte")))
+            self.form.addRow(tr("Rotação"), rot)
         elif isinstance(el, ScaleBarElement):
             ln = _mm_spin(el.length_m, 0.1, 100000, " m", 1)
-            ln.valueChanged.connect(lambda v: commit(replace(el, length_m=v), "Comprimento da escala"))
-            self.form.addRow("Comprimento", ln)
+            ln.valueChanged.connect(lambda v: commit(replace(el, length_m=v), tr("Comprimento da escala")))
+            self.form.addRow(tr("Comprimento"), ln)
             div = QSpinBox()
             div.setRange(1, 20)
             div.setValue(el.divisions)
-            div.valueChanged.connect(lambda v: commit(replace(el, divisions=v), "Divisões"))
-            self.form.addRow("Divisões", div)
+            div.valueChanged.connect(lambda v: commit(replace(el, divisions=v), tr("Divisões")))
+            self.form.addRow(tr("Divisões"), div)
             link = QComboBox()
-            link.addItem("1ª janela de vista", "")
+            link.addItem(tr("1ª janela de vista"), "")
             for i, vp in enumerate(sh.viewports(), 1):
-                link.addItem(f"Janela {i} (1:{vp.scale})", vp.id)
+                link.addItem(tr("Janela {i} (1:{scale})").format(i=i, scale=vp.scale), vp.id)
             link.setCurrentIndex(max(0, link.findData(el.viewport_id)))
-            link.activated.connect(lambda i: commit(replace(el, viewport_id=link.itemData(i)), "Vista da escala"))
-            self.form.addRow("Vinculada a", link)
+            link.activated.connect(lambda i: commit(replace(el, viewport_id=link.itemData(i)), tr("Vista da escala")))
+            self.form.addRow(tr("Vinculada a"), link)
 
     def _fit_viewport(self, vp: ViewportElement):
         b = self.doc.bounds()
@@ -716,24 +717,24 @@ class SheetComposer(QWidget):
             return
         scale = fit_scale((b[2] - b[0]) * 1.05, (b[3] - b[1]) * 1.05, vp.w, vp.h)
         self.commit_element(replace(vp, scale=scale, center=((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)),
-                            "Enquadrar vista")
+                            tr("Enquadrar vista"))
 
     # --- saída ----------------------------------------------------------------
 
     def export_pdf(self, all_sheets: bool, path: str | None = None) -> bool:
         sheets = list(self.doc.sheets) if all_sheets else [s for s in (self.sheet(),) if s]
         if not sheets:
-            QMessageBox.information(self, "PDF", "Crie uma folha primeiro.")
+            QMessageBox.information(self, "PDF", tr("Crie uma folha primeiro."))
             return False
         if path is None:
             base = os.path.splitext(self.doc.file_path)[0] if self.doc.file_path else "pranchas"
-            path, _ = QFileDialog.getSaveFileName(self, "Exportar PDF", base + ".pdf", "PDF (*.pdf)")
+            path, _ = QFileDialog.getSaveFileName(self, tr("Exportar PDF"), base + ".pdf", "PDF (*.pdf)")
             if not path:
                 return False
         try:
             write_pdf(path, sheets, self.context, self.doc.project.get("projeto", ""))
         except OSError as exc:
-            QMessageBox.critical(self, "PDF", f"Não foi possível gravar {path}:\n{exc}")
+            QMessageBox.critical(self, "PDF", tr("Não foi possível gravar {path}:\n{exc}").format(path=path, exc=exc))
             return False
         return True
 
@@ -764,7 +765,7 @@ def write_pdf(path: str, sheets: list[Sheet], context: Callable[[Sheet], RenderC
     writer = QPdfWriter(path)
     writer.setResolution(600)
     writer.setCreator("LeafDraw")
-    writer.setTitle(title or "Pranchas")
+    writer.setTitle(title or tr("Pranchas"))
     painter = None
     for i, sh in enumerate(sheets):
         W, H = sh.size

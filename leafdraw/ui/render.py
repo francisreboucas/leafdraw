@@ -17,6 +17,7 @@ from leafdraw.core.entities import Dimension, ElevationView, Hatch, Plant, Plant
 from leafdraw.core.schedule import area_schedule, plant_schedule
 from leafdraw.core.sheets import (NorthElement, PlantTableElement, ScaleBarElement, Sheet, SheetElement,
                                   TextElement, TitleBlockElement, ViewportElement, nice_bar_length)
+from leafdraw.i18n import tr
 from leafdraw.ui.items2d import (TEXT_FONT, elevation_data, entity_fill, entity_path, hatch_brush, loops_path,
                                  paint_elevation, planting_dots)
 from leafdraw.ui.symbols import paint_symbol, plan_args
@@ -135,7 +136,7 @@ def draw_viewport(painter: QPainter, vp: ViewportElement, ctx: RenderContext):
             painter.drawImage(rect, img)
         else:
             painter.fillRect(rect, QColor(225, 230, 235))
-            draw_text(painter, vp.w / 2, vp.h / 2, "Vista 3D (abra a aba Modelo uma vez para gerar)", 3,
+            draw_text(painter, vp.w / 2, vp.h / 2, tr("Vista 3D (abra a aba Modelo uma vez para gerar)"), 3,
                       align="center", color=GREY)
     else:
         k = vp.mm_per_m
@@ -231,14 +232,14 @@ def draw_titleblock(painter: QPainter, el: TitleBlockElement, sheet: Sheet, ctx:
     scale = sheet.main_scale()
     n, total = ctx.sheet_number
     cells = [
-        [("PROJETO", info.get("projeto", ""), 4.0, 1.0)],
-        [("CLIENTE", info.get("cliente", ""), 2.2, 0.5), ("ENDEREÇO", info.get("endereco", ""), 2.2, 0.5)],
-        [("CONTEÚDO", sheet.name, 3.2, 1.0)],
-        [("RESPONSÁVEL TÉCNICO", info.get("autor", ""), 2.2, 0.62), ("REGISTRO", info.get("registro", ""), 2.2, 0.38)],
-        [("ESCALA", f"1:{scale}" if scale else "INDICADA", 2.5, 0.25),
-         ("DATA", info.get("data") or date.today().strftime("%d/%m/%Y"), 2.5, 0.25),
-         ("REVISÃO", info.get("revisao", "") or "00", 2.5, 0.2),
-         ("PRANCHA", f"{n:02d}/{total:02d}", 3.0, 0.3)],
+        [(tr("PROJETO"), info.get("projeto", ""), 4.0, 1.0)],
+        [(tr("CLIENTE"), info.get("cliente", ""), 2.2, 0.5), (tr("ENDEREÇO"), info.get("endereco", ""), 2.2, 0.5)],
+        [(tr("CONTEÚDO"), sheet.name, 3.2, 1.0)],
+        [(tr("RESPONSÁVEL TÉCNICO"), info.get("autor", ""), 2.2, 0.62), (tr("REGISTRO"), info.get("registro", ""), 2.2, 0.38)],
+        [(tr("ESCALA"), f"1:{scale}" if scale else tr("INDICADA"), 2.5, 0.25),
+         (tr("DATA"), info.get("data") or date.today().strftime("%d/%m/%Y"), 2.5, 0.25),
+         (tr("REVISÃO"), info.get("revisao", "") or "00", 2.5, 0.2),
+         (tr("PRANCHA"), f"{n:02d}/{total:02d}", 3.0, 0.3)],
     ]
     for r, row in enumerate(cells):
         y0, y1 = ys[r], ys[r + 1]
@@ -249,7 +250,7 @@ def draw_titleblock(painter: QPainter, el: TitleBlockElement, sheet: Sheet, ctx:
                 painter.setPen(pen_mm(BLACK, 0.18))
                 painter.drawLine(QPointF(x, y0), QPointF(x, y1))
             draw_text(painter, x + 1.5, y0 + 2.6, label, 1.4, color=GREY)
-            draw_text(painter, x + 1.5, y1 - (y1 - y0 - vh) / 2 + 0.6, value, vh, bold=(label in ("PROJETO", "CONTEÚDO")),
+            draw_text(painter, x + 1.5, y1 - (y1 - y0 - vh) / 2 + 0.6, value, vh, bold=(label in (tr("PROJETO"), tr("CONTEÚDO"))),
                       max_w=cw - 3)
             x += cw
     painter.setPen(pen_mm(BLACK, 0.35))
@@ -296,7 +297,7 @@ def draw_plant_table(painter: QPainter | None, el: PlantTableElement, ctx: Rende
     draw_text(painter, w / 2, y + rh * 1.3 * 0.68, el.title, th * 1.25, align="center", bold=True)
     y += rh * 1.3
     hline(y, thick)
-    heads = ["", "NOME POPULAR", "NOME CIENTÍFICO", "ORIGEM", "ALT. (m)", "COPA (m)", "QTD."]
+    heads = ["", tr("NOME POPULAR"), tr("NOME CIENTÍFICO"), tr("ORIGEM"), tr("ALT. (m)"), tr("COPA (m)"), tr("QTD.")]
     top_rows = y
     for i, t in enumerate(heads):
         draw_text(painter, (xs[i] + xs[i + 1]) / 2, y + rh * 0.68, t, th * 0.8, align="center", bold=True,
@@ -321,14 +322,14 @@ def draw_plant_table(painter: QPainter | None, el: PlantTableElement, ctx: Rende
         draw_text(painter, xs[-1] - 1.5, base, str(r.total), th, align="right")
         y += rh
         hline(y)
-    draw_text(painter, xs[-2] - 1.5, y + rh * 0.68, "TOTAL DE MUDAS", th, align="right", bold=True)
+    draw_text(painter, xs[-2] - 1.5, y + rh * 0.68, tr("TOTAL DE MUDAS"), th, align="right", bold=True)
     draw_text(painter, xs[-1] - 1.5, y + rh * 0.68, str(sum(r.total for r in rows)), th, align="right", bold=True)
     vlines(top_rows, y)
     y += rh
     hline(y, thick)
     if areas:
-        draw_text(painter, xs[1] + 1.2, y + rh * 0.68, "REVESTIMENTOS", th, bold=True)
-        draw_text(painter, xs[-1] - 1.5, y + rh * 0.68, "ÁREA (m²)", th * 0.8, align="right", bold=True)
+        draw_text(painter, xs[1] + 1.2, y + rh * 0.68, tr("REVESTIMENTOS"), th, bold=True)
+        draw_text(painter, xs[-1] - 1.5, y + rh * 0.68, tr("ÁREA (m²)"), th * 0.8, align="right", bold=True)
         y += rh
         hline(y)
         for a in areas:
@@ -371,7 +372,7 @@ def draw_scalebar(painter: QPainter, el: ScaleBarElement, sheet: Sheet):
     vps = sheet.viewports()
     vp = next((v for v in vps if v.id == el.viewport_id), vps[0] if vps else None)
     if vp is None:
-        draw_text(painter, 0, 4, "Escala gráfica: sem janela de vista", 2, color=GREY)
+        draw_text(painter, 0, 4, tr("Escala gráfica: sem janela de vista"), 2, color=GREY)
         return
     length = el.length_m
     if length * vp.mm_per_m > el.w:  # a escala da vista mudou: encurta para caber no elemento
@@ -381,7 +382,7 @@ def draw_scalebar(painter: QPainter, el: ScaleBarElement, sheet: Sheet):
     n = max(1, el.divisions)
     seg = total / n
     bar_y, bar_h = el.h * 0.42, min(2.0, el.h * 0.18)
-    draw_text(painter, 0, bar_y - 1.2, f"ESCALA 1:{vp.scale}", 2.0, bold=True)
+    draw_text(painter, 0, bar_y - 1.2, tr("ESCALA 1:{scale}").format(scale=vp.scale), 2.0, bold=True)
     painter.setPen(pen_mm(BLACK, 0.18))
     for i in range(n):
         painter.setBrush(QBrush(BLACK) if i % 2 == 0 else Qt.GlobalColor.white)

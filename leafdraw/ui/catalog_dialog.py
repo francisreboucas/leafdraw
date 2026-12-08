@@ -14,12 +14,13 @@ from leafdraw.core.catalog import ORIGENS, SYMBOLS, Species
 from leafdraw.core.dxf_io import dwg_supported, read_drawing
 from leafdraw.core.gltf import cached_model
 from leafdraw.core.symbol_blocks import MODEL_SPACE, block_drawing, list_blocks
+from leafdraw.i18n import tr
 from leafdraw.ui.icons import color_icon
 from leafdraw.ui.symbols import elevation_pixmap, plan_pixmap, sp_icon
 
 ROLE_ID = Qt.ItemDataRole.UserRole
 PREVIEW = 84
-WHOLE_DRAWING = "(desenho inteiro)"
+WHOLE_DRAWING = tr("(desenho inteiro)")
 INSOLACAO = ["Pleno sol", "Pleno sol a meia-sombra", "Meia-sombra", "Sombra"]
 
 
@@ -36,7 +37,7 @@ class CatalogDialog(QDialog):
     def __init__(self, catalog, parent=None, select: str | None = None, in_use: set[str] = frozenset()):
         super().__init__(parent)
         self.in_use = set(in_use)
-        self.setWindowTitle("Catálogo de espécies")
+        self.setWindowTitle(tr("Catálogo de espécies"))
         self.resize(820, 520)
         self.catalog = catalog
         self.changed = False
@@ -45,7 +46,7 @@ class CatalogDialog(QDialog):
         self._drawings: dict[str, object] = {"planta": None, "vista": None}  # blocos próprios do formulário
 
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Buscar…")
+        self.search.setPlaceholderText(tr("Buscar…"))
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self._filter)
         self.list = QListWidget()
@@ -56,11 +57,11 @@ class CatalogDialog(QDialog):
         lv.addWidget(self.search)
         lv.addWidget(self.list)
         lrow = QHBoxLayout()
-        for text, slot in (("Nova", self._new), ("Duplicar", self._duplicate)):
+        for text, slot in ((tr("Nova"), self._new), (tr("Duplicar"), self._duplicate)):
             b = QPushButton(text)
             b.clicked.connect(slot)
             lrow.addWidget(b)
-        self.remove_btn = QPushButton("Excluir")
+        self.remove_btn = QPushButton(tr("Excluir"))
         self.remove_btn.clicked.connect(self._remove)
         lrow.addWidget(self.remove_btn)
         lv.addLayout(lrow)
@@ -84,19 +85,20 @@ class CatalogDialog(QDialog):
             self.f_origem.addItem(name, key)
         self.f_insol = QComboBox()
         self.f_insol.setEditable(True)
-        self.f_insol.addItems(INSOLACAO)
+        for text in INSOLACAO:  # o valor gravado na espécie é o texto em português
+            self.f_insol.addItem(tr(text), text)
         self.f_notas = QPlainTextEdit()
         self.f_notas.setFixedHeight(70)
         self.version_rows = {kind: self._version_row(kind) for kind in ("planta", "vista")}
         self.f_modelo = QLineEdit()
-        self.f_modelo.setPlaceholderText("Automático (forma do símbolo)")
+        self.f_modelo.setPlaceholderText(tr("Automático (forma do símbolo)"))
         self.f_modelo.setClearButtonEnabled(True)
-        self.f_modelo.setToolTip("Modelo glTF 2.0 (.glb) usado na vista 3D. É ajustado à copa e à altura "
-                                 "da espécie; a base do modelo fica no chão.")
+        self.f_modelo.setToolTip(tr("Modelo glTF 2.0 (.glb) usado na vista 3D. É ajustado à copa e à altura "
+                                 "da espécie; a base do modelo fica no chão."))
         self.f_modelo.textChanged.connect(self._update_model_status)
         self.model_status = QLabel()
         self.model_status.setStyleSheet("color: #9aa5b1;")
-        pick_model = QPushButton("Escolher…")
+        pick_model = QPushButton(tr("Escolher…"))
         pick_model.clicked.connect(self._pick_model)
         model_row = QWidget()
         mr = QHBoxLayout(model_row)
@@ -106,25 +108,25 @@ class CatalogDialog(QDialog):
         for w in (self.f_altura, self.f_copa):
             w.valueChanged.connect(self._update_previews)
         self.f_simbolo.currentIndexChanged.connect(self._update_previews)
-        self.save_btn = QPushButton("Salvar espécie")
+        self.save_btn = QPushButton(tr("Salvar espécie"))
         self.save_btn.clicked.connect(self._save)
 
         form = QFormLayout()
         form.addRow("", self.origin)
-        form.addRow("Nome popular", self.f_popular)
-        form.addRow("Nome científico", self.f_cientifico)
-        form.addRow("Categoria", self.f_categoria)
-        form.addRow("Origem", self.f_origem)
-        form.addRow("Altura adulta", self.f_altura)
-        form.addRow("Diâmetro da copa", self.f_copa)
-        form.addRow("Cor do símbolo", self.f_cor)
-        form.addRow("Símbolo", self.f_simbolo)
-        form.addRow("Versão Planta", self.version_rows["planta"][0])
-        form.addRow("Versão Vista", self.version_rows["vista"][0])
-        form.addRow("Modelo 3D", model_row)
+        form.addRow(tr("Nome popular"), self.f_popular)
+        form.addRow(tr("Nome científico"), self.f_cientifico)
+        form.addRow(tr("Categoria"), self.f_categoria)
+        form.addRow(tr("Origem"), self.f_origem)
+        form.addRow(tr("Altura adulta"), self.f_altura)
+        form.addRow(tr("Diâmetro da copa"), self.f_copa)
+        form.addRow(tr("Cor do símbolo"), self.f_cor)
+        form.addRow(tr("Símbolo"), self.f_simbolo)
+        form.addRow(tr("Versão Planta"), self.version_rows["planta"][0])
+        form.addRow(tr("Versão Vista"), self.version_rows["vista"][0])
+        form.addRow(tr("Modelo 3D"), model_row)
         form.addRow("", self.model_status)
-        form.addRow("Insolação", self.f_insol)
-        form.addRow("Notas", self.f_notas)
+        form.addRow(tr("Insolação"), self.f_insol)
+        form.addRow(tr("Notas"), self.f_notas)
         right = QWidget()
         rv = QVBoxLayout(right)
         rv.addLayout(form)
@@ -136,12 +138,12 @@ class CatalogDialog(QDialog):
         split.addWidget(right)
         split.setSizes([300, 520])
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        buttons.button(QDialogButtonBox.StandardButton.Close).setText("Fechar")
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(tr("Fechar"))
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addWidget(split)
-        layout.addWidget(QLabel("Espécies novas ou editadas ficam no seu catálogo e valem para todos os projetos. "
-                                "O catálogo que acompanha o LeafDraw não é alterado."))
+        layout.addWidget(QLabel(tr("Espécies novas ou editadas ficam no seu catálogo e valem para todos os projetos. "
+                                "O catálogo que acompanha o LeafDraw não é alterado.")))
         layout.addWidget(buttons)
         self._populate(select)
 
@@ -179,7 +181,7 @@ class CatalogDialog(QDialog):
 
     def _load(self, sp: Species):
         origin = self.catalog.origin(sp.id) or "nova"
-        self.origin.setText(f"Fonte: {origin} · id {sp.id}")
+        self.origin.setText(tr("Fonte: {origin} · id {id}").format(origin=tr(origin), id=sp.id))
         self.f_popular.setText(sp.nome_popular)
         self.f_cientifico.setText(sp.nome_cientifico)
         self.f_categoria.setCurrentText(sp.categoria)
@@ -191,11 +193,11 @@ class CatalogDialog(QDialog):
         self._drawings = {"planta": sp.desenho_planta, "vista": sp.desenho_vista}
         self._update_previews()
         self.f_modelo.setText(sp.modelo_3d)
-        self.f_insol.setCurrentText(sp.insolacao)
+        self.f_insol.setCurrentText(tr(sp.insolacao))
         self.f_notas.setPlainText(sp.notas)
         removable = self.catalog.can_remove(sp.id)  # embutidas e de projeto não são excluídas
         self.remove_btn.setEnabled(removable)
-        self.remove_btn.setText("Restaurar original" if origin == "editada" else "Excluir")
+        self.remove_btn.setText(tr("Restaurar original") if origin == "editada" else tr("Excluir"))
 
     def _set_color(self, color: str):
         self._color = color
@@ -215,13 +217,13 @@ class CatalogDialog(QDialog):
         preview.setStyleSheet("background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);")
         status = QLabel()
         status.setStyleSheet("color: #9aa5b1;")
-        imp = QPushButton("Importar bloco…")
-        imp.setToolTip("Usa um bloco de um arquivo DXF/DWG como desenho desta versão. "
-                       + ("A Planta é ajustada ao diâmetro da copa." if kind == "planta"
-                          else "A Vista é ajustada à copa (largura) e à altura; a base do bloco fica no chão."))
+        imp = QPushButton(tr("Importar bloco…"))
+        imp.setToolTip(tr("Usa um bloco de um arquivo DXF/DWG como desenho desta versão. ")
+                       + (tr("A Planta é ajustada ao diâmetro da copa.") if kind == "planta"
+                          else tr("A Vista é ajustada à copa (largura) e à altura; a base do bloco fica no chão.")))
         imp.clicked.connect(lambda: self._import_block(kind))
-        auto = QPushButton("Automático")
-        auto.setToolTip("Volta ao desenho gerado pelo tipo de símbolo, altura e copa")
+        auto = QPushButton(tr("Automático"))
+        auto.setToolTip(tr("Volta ao desenho gerado pelo tipo de símbolo, altura e copa"))
         auto.clicked.connect(lambda: self._set_drawing(kind, None))
         buttons = QVBoxLayout()
         buttons.addWidget(status)
@@ -249,16 +251,21 @@ class CatalogDialog(QDialog):
         for kind, (_w, preview, status, auto) in self.version_rows.items():
             preview.setPixmap(pixmaps[kind])
             custom = self._drawings[kind] is not None
-            status.setText("Bloco importado" if custom else "Automático")
+            status.setText(tr("Bloco importado") if custom else tr("Automático"))
             auto.setEnabled(custom)
+
+    def _insolation(self) -> str:
+        text = self.f_insol.currentText().strip()
+        i = self.f_insol.findText(text)
+        return self.f_insol.itemData(i) if i >= 0 else text
 
     def _set_drawing(self, kind: str, drawing):
         self._drawings[kind] = drawing
         self._update_previews()
 
     def _import_block(self, kind: str):
-        filt = "Desenhos CAD (*.dxf *.dwg)" if dwg_supported() else "DXF (*.dxf)"
-        path, _ = QFileDialog.getOpenFileName(self, f"Bloco da versão {kind.capitalize()}", "", filt)
+        filt = tr("Desenhos CAD (*.dxf *.dwg)") if dwg_supported() else "DXF (*.dxf)"
+        path, _ = QFileDialog.getOpenFileName(self, tr("Bloco da versão {version}").format(version=tr(kind.capitalize())), "", filt)
         if not path:
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -266,26 +273,26 @@ class CatalogDialog(QDialog):
             drawing = read_drawing(path)
             blocks = list_blocks(drawing)
         except Exception as exc:
-            QMessageBox.warning(self, "Importar bloco", f"Não foi possível ler o arquivo:\n{exc}")
+            QMessageBox.warning(self, tr("Importar bloco"), tr("Não foi possível ler o arquivo:\n{exc}").format(exc=exc))
             return
         finally:
             QApplication.restoreOverrideCursor()
-        choice, ok = QInputDialog.getItem(self, "Importar bloco",
-                                          f"Bloco para a versão {kind.capitalize()}:",
+        choice, ok = QInputDialog.getItem(self, tr("Importar bloco"),
+                                          tr("Bloco para a versão {version}:").format(version=tr(kind.capitalize())),
                                           blocks + [WHOLE_DRAWING], 0, False)
         if not ok:
             return
         try:
             result = block_drawing(drawing, MODEL_SPACE if choice == WHOLE_DRAWING else choice, kind)
         except ValueError as exc:
-            QMessageBox.warning(self, "Importar bloco", str(exc))
+            QMessageBox.warning(self, tr("Importar bloco"), str(exc))
             return
         self._set_drawing(kind, result)
 
     # --- modelo 3D ----------------------------------------------------------
 
     def _pick_model(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Modelo 3D da espécie", "", "glTF 2.0 (*.glb *.gltf)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("Modelo 3D da espécie"), "", "glTF 2.0 (*.glb *.gltf)")
         if path:
             self.f_modelo.setText(path)
 
@@ -298,7 +305,7 @@ class CatalogDialog(QDialog):
                         cor="#000000", modelo_3d=text)
         path = self.catalog.model_file(probe)
         if path is None:
-            self.model_status.setText("Arquivo não encontrado")
+            self.model_status.setText(tr("Arquivo não encontrado"))
             return
         model, err = cached_model(path)
         if model is None:
@@ -306,11 +313,11 @@ class CatalogDialog(QDialog):
             return
         w, d, h = model.size
         textured = any(p.material.image for p in model.primitives)
-        self.model_status.setText(f"{model.triangles:,} triângulos · {w:.2f} × {d:.2f} × {h:.2f} (original)"
-                                  .replace(",", ".") + (" · com textura" if textured else ""))
+        self.model_status.setText(tr("{triangles:,} triângulos · {w:.2f} × {d:.2f} × {h:.2f} (original)").format(triangles=model.triangles, w=w, d=d, h=h)
+                                  .replace(",", ".") + (tr(" · com textura") if textured else ""))
 
     def _pick_color(self):
-        c = QColorDialog.getColor(QColor(self._color), self, "Cor do símbolo")
+        c = QColorDialog.getColor(QColor(self._color), self, tr("Cor do símbolo"))
         if c.isValid():
             self._set_color(c.name())
 
@@ -321,11 +328,11 @@ class CatalogDialog(QDialog):
         cientifico = self.f_cientifico.text().strip()
         categoria = self.f_categoria.currentText().strip()
         if not popular or not cientifico or not categoria:
-            QMessageBox.warning(self, "Catálogo", "Preencha nome popular, nome científico e categoria.")
+            QMessageBox.warning(self, tr("Catálogo"), tr("Preencha nome popular, nome científico e categoria."))
             return None
         return Species(id=sid, nome_popular=popular, nome_cientifico=cientifico, categoria=categoria,
                        altura=self.f_altura.value(), copa=self.f_copa.value(), cor=self._color,
-                       simbolo=self.f_simbolo.currentData(), insolacao=self.f_insol.currentText().strip(),
+                       simbolo=self.f_simbolo.currentData(), insolacao=self._insolation(),
                        origem=self.f_origem.currentData(),
                        notas=self.f_notas.toPlainText().strip(), desenho_planta=self._drawings["planta"],
                        desenho_vista=self._drawings["vista"], modelo_3d=self.f_modelo.text().strip())
@@ -341,7 +348,7 @@ class CatalogDialog(QDialog):
         self._populate(sp.id)
 
     def _new(self):
-        sp = Species(id=self.catalog.new_id("nova especie"), nome_popular="Nova espécie",
+        sp = Species(id=self.catalog.new_id("nova especie"), nome_popular=tr("Nova espécie"),
                      nome_cientifico="Genus species", categoria=self.f_categoria.currentText() or "Árvores",
                      altura=3.0, copa=2.0, cor="#6cc070")
         self.catalog.upsert(sp)
@@ -354,7 +361,7 @@ class CatalogDialog(QDialog):
         if self._current is None:
             return
         src = self.catalog.get(self._current)
-        sp = replace(src, id=self.catalog.new_id(src.nome_cientifico), nome_popular=f"{src.nome_popular} (cópia)")
+        sp = replace(src, id=self.catalog.new_id(src.nome_cientifico), nome_popular=tr("{nome_popular} (cópia)").format(nome_popular=src.nome_popular))
         self.catalog.upsert(sp)
         self.changed = True
         self._populate(sp.id)
@@ -364,9 +371,9 @@ class CatalogDialog(QDialog):
             return
         sp = self.catalog.get(self._current)
         edited = self.catalog.origin(sp.id) == "editada"
-        q = (f"Restaurar {sp.nome_popular} para a versão original do catálogo?" if edited
-             else f"Excluir {sp.nome_popular} do seu catálogo? Plantas já desenhadas continuam no projeto.")
-        if QMessageBox.question(self, "Catálogo", q) != QMessageBox.StandardButton.Yes:
+        q = (tr("Restaurar {nome_popular} para a versão original do catálogo?").format(nome_popular=sp.nome_popular) if edited
+             else tr("Excluir {nome_popular} do seu catálogo? Plantas já desenhadas continuam no projeto.").format(nome_popular=sp.nome_popular))
+        if QMessageBox.question(self, tr("Catálogo"), q) != QMessageBox.StandardButton.Yes:
             return
         self.catalog.remove(sp.id, keep_for_project=sp.id in self.in_use)
         self.changed = True
