@@ -20,6 +20,7 @@ from leafdraw.core.entities import (HATCH_PATTERNS, PLANTING_LAYOUTS, Arc, Circl
                                     Hatch, Line, Plant, PlantingArea, Polyline, SpotHeight, Text)
 from leafdraw.core.modify import EXTEND_KINDS, PATH_KINDS, TRIM_KINDS, distribute_along, extend_entity, trim_entity
 from leafdraw.core.geom import Affine, angle_of, arc_from_3_points, nearest_on, point_side
+from leafdraw.i18n import tr
 from leafdraw.ui import theme
 from leafdraw.ui.items2d import (EntityItem, add_arc, cosmetic_pen, elevation_box, elevation_data, entity_fill,
                                  entity_path)
@@ -131,7 +132,7 @@ class SelectTool(Tool):
         self.preview: QGraphicsPathItem | None = None
 
     def hint(self):
-        return "Comando: digite um comando ou selecione objetos. Arraste o gizmo ou os grips para editar."
+        return tr("Comando: digite um comando ou selecione objetos. Arraste o gizmo ou os grips para editar.")
 
     def deactivate(self):
         self._clear_preview()
@@ -211,7 +212,7 @@ class SelectTool(Tool):
             ent = g["item"].entity
             new = ent.moved_grip(g["index"], _pt(p))
             if new is not None and new != ent:
-                self.doc.undo_stack.push(ReplaceEntities(self.doc, [new], "Editar por grip"))
+                self.doc.undo_stack.push(ReplaceEntities(self.doc, [new], tr("Editar por grip")))
             self.view.update_gizmo()
             return True
         if self.drag is None or e.button() != Qt.MouseButton.LeftButton:
@@ -220,7 +221,7 @@ class SelectTool(Tool):
         self._restore()
         if math.hypot(d.x(), d.y()) > MIN_SIZE:
             moved = [it.entity.translated(d.x(), d.y()) for it in self.drag["items"]]
-            self.doc.undo_stack.push(ReplaceEntities(self.doc, moved, f"Mover {len(moved)} objeto(s)"))
+            self.doc.undo_stack.push(ReplaceEntities(self.doc, moved, tr("Mover {n} objeto(s)").format(n=len(moved))))
         self.drag = None
         self.view.update_gizmo()
         return True
@@ -362,12 +363,12 @@ class LineTool(DrawTool):
 
     def hint(self):
         if not self.points:
-            return "Linha: primeiro ponto"
-        return "Linha: próximo ponto (Enter, Esc ou botão direito encerram)"
+            return tr("Linha: primeiro ponto")
+        return tr("Linha: próximo ponto (Enter, Esc ou botão direito encerram)")
 
     def add_point(self, p):
         if self.points and QLineF(self.points[-1], p).length() > MIN_SIZE:
-            self.commit([Line(p1=_pt(self.points[-1]), p2=_pt(p))], "Linha")
+            self.commit([Line(p1=_pt(self.points[-1]), p2=_pt(p))], tr("Linha"))
         self.points = [p]
 
     def preview_path(self, cursor):
@@ -384,8 +385,8 @@ class PolylineTool(DrawTool):
 
     def hint(self):
         if not self.points:
-            return "Polilinha: primeiro vértice"
-        return "Polilinha: próximo vértice [F = fechar] (Enter, duplo clique ou botão direito terminam)"
+            return tr("Polilinha: primeiro vértice")
+        return tr("Polilinha: próximo vértice [F = fechar] (Enter, duplo clique ou botão direito terminam)")
 
     def add_point(self, p):
         if len(self.points) >= 3:
@@ -397,7 +398,7 @@ class PolylineTool(DrawTool):
             self.points.append(p)
 
     def input_text(self, s):
-        if s.upper() in ("F", "FECHAR") and len(self.points) >= 3:
+        if s.upper() in ("F", "FECHAR", "CLOSE") and len(self.points) >= 3:
             self._commit(closed=True)
             return True
         return False
@@ -414,7 +415,7 @@ class PolylineTool(DrawTool):
     def _commit(self, closed: bool):
         pts = [_pt(q) for q in self.points]
         if len(pts) >= (3 if closed else 2):
-            self.commit([Polyline(vertices=pts, closed=closed)], "Polilinha")
+            self.commit([Polyline(vertices=pts, closed=closed)], tr("Polilinha"))
         self.reset()
 
     def preview_path(self, cursor):
@@ -431,7 +432,7 @@ class RectTool(DrawTool):
     name = "rect"
 
     def hint(self):
-        return "Retângulo: primeiro canto" if not self.points else "Retângulo: canto oposto (ex.: @4,3)"
+        return tr("Retângulo: primeiro canto") if not self.points else tr("Retângulo: canto oposto (ex.: @4,3)")
 
     def base_point(self):
         return None
@@ -443,7 +444,7 @@ class RectTool(DrawTool):
         a = self.points[0]
         if abs(p.x() - a.x()) > MIN_SIZE and abs(p.y() - a.y()) > MIN_SIZE:
             verts = [(a.x(), a.y()), (p.x(), a.y()), (p.x(), p.y()), (a.x(), p.y())]
-            self.commit([Polyline(vertices=verts, closed=True)], "Retângulo")
+            self.commit([Polyline(vertices=verts, closed=True)], tr("Retângulo"))
         self.reset()
 
     def preview_path(self, cursor):
@@ -457,7 +458,7 @@ class CircleTool(DrawTool):
     name = "circle"
 
     def hint(self):
-        return "Círculo: centro" if not self.points else "Círculo: raio (digite o valor ou clique um ponto)"
+        return tr("Círculo: centro") if not self.points else tr("Círculo: raio (digite o valor ou clique um ponto)")
 
     def expects(self):
         return "point_value" if self.points else "point"
@@ -479,7 +480,7 @@ class CircleTool(DrawTool):
 
     def _commit(self, r):
         if r > MIN_SIZE:
-            self.commit([Circle(center=_pt(self.points[0]), radius=r)], "Círculo")
+            self.commit([Circle(center=_pt(self.points[0]), radius=r)], tr("Círculo"))
         self.reset()
 
     def preview_path(self, cursor):
@@ -497,7 +498,7 @@ class ArcTool(DrawTool):
     name = "arc"
 
     def hint(self):
-        return ("Arco: ponto inicial", "Arco: segundo ponto", "Arco: ponto final")[len(self.points)]
+        return (tr("Arco: ponto inicial"), tr("Arco: segundo ponto"), tr("Arco: ponto final"))[len(self.points)]
 
     def add_point(self, p):
         self.points.append(p)
@@ -505,7 +506,7 @@ class ArcTool(DrawTool):
             res = arc_from_3_points(*(_pt(q) for q in self.points))
             if res is not None:
                 c, r, a0, a1 = res
-                self.commit([Arc(center=c, radius=r, start=a0, end=a1)], "Arco")
+                self.commit([Arc(center=c, radius=r, start=a0, end=a1)], tr("Arco"))
             self.reset()
 
     def preview_path(self, cursor):
@@ -526,7 +527,8 @@ class TextTool(DrawTool):
     height = 0.25
 
     def hint(self):
-        return f"Texto: ponto de inserção (digite um número para mudar a altura; atual {fmt(TextTool.height)} m)"
+        return tr("Texto: ponto de inserção (digite um número para mudar a altura; atual {height} m)").format(
+            height=fmt(TextTool.height))
 
     def expects(self):
         return "point_value"
@@ -542,9 +544,9 @@ class TextTool(DrawTool):
         return True
 
     def add_point(self, p):
-        text, ok = QInputDialog.getMultiLineText(self.view, "Texto", "Conteúdo:")
+        text, ok = QInputDialog.getMultiLineText(self.view, tr("Texto"), tr("Conteúdo:"))
         if ok and text.strip():
-            self.commit([Text(position=_pt(p), text=text.rstrip("\n"), height=TextTool.height)], "Texto")
+            self.commit([Text(position=_pt(p), text=text.rstrip("\n"), height=TextTool.height)], tr("Texto"))
         self.view.setFocus()
 
     def preview_path(self, cursor):
@@ -559,8 +561,8 @@ class DimensionTool(DrawTool):
     text_height = 0.2
 
     def hint(self):
-        return ("Cota: primeiro ponto", "Cota: segundo ponto",
-                "Cota: posição da linha de cota (clique ou digite o afastamento)")[len(self.points)]
+        return (tr("Cota: primeiro ponto"), tr("Cota: segundo ponto"),
+                tr("Cota: posição da linha de cota (clique ou digite o afastamento)"))[len(self.points)]
 
     def expects(self):
         return "point_value" if len(self.points) == 2 else "point"
@@ -592,7 +594,7 @@ class DimensionTool(DrawTool):
         return True
 
     def _commit(self, offset):
-        self.commit([self._dim(offset)], "Cota")
+        self.commit([self._dim(offset)], tr("Cota"))
         self.reset()
 
     def preview_path(self, cursor):
@@ -619,8 +621,8 @@ class HatchTool(DrawTool):
 
     def hint(self):
         opts = " ".join(f"{k}={HATCH_PATTERNS[v]}" for k, v in HATCH_KEYS.items())
-        return (f"Hachura ({HATCH_PATTERNS[HatchTool.pattern]}, módulo {fmt(HatchTool.scale)} m): "
-                f"clique dentro de uma área fechada [{opts}; número = módulo]")
+        return tr("Hachura ({pattern}, módulo {scale} m): clique dentro de uma área fechada [{opts}; número = módulo]"
+                  ).format(pattern=HATCH_PATTERNS[HatchTool.pattern], scale=fmt(HatchTool.scale), opts=opts)
 
     def expects(self):
         return "point_value"
@@ -646,11 +648,11 @@ class HatchTool(DrawTool):
     def add_point(self, p):
         loops = boundary_at(self.view, p)
         if not loops:
-            self.message("Hachura: nenhuma área fechada encontrada nesse ponto.")
+            self.message(tr("Hachura: nenhuma área fechada encontrada nesse ponto."))
             return
         h = Hatch(loops=loops, pattern=HatchTool.pattern, scale=HatchTool.scale, angle=HatchTool.angle)
-        self.commit([h], "Hachura")
-        self.message(f"Hachura criada: área {fmt(h.area)} m².")
+        self.commit([h], tr("Hachura"))
+        self.message(tr("Hachura criada: área {area} m².").format(area=fmt(h.area)))
 
 
 class PlantTool(DrawTool):
@@ -661,7 +663,7 @@ class PlantTool(DrawTool):
         self.species = view.catalog.get(species_id)
 
     def hint(self):
-        return f"Planta: {self.species.nome_popular}. Clique para posicionar; Esc encerra."
+        return tr("Planta: {name}. Clique para posicionar; Esc encerra.").format(name=self.species.nome_popular)
 
     def base_point(self):
         return None
@@ -692,7 +694,7 @@ class DistanceTool(DrawTool):
     name = "distance"
 
     def hint(self):
-        return "Medir: primeiro ponto" if not self.points else "Medir: segundo ponto"
+        return tr("Medir: primeiro ponto") if not self.points else tr("Medir: segundo ponto")
 
     def add_point(self, p):
         if not self.points:
@@ -700,8 +702,8 @@ class DistanceTool(DrawTool):
             return
         a, b = self.points[0], p
         dx, dy = b.x() - a.x(), b.y() - a.y()
-        self.message(f"Distância {fmt(math.hypot(dx, dy), 3)} m · ΔX {fmt(dx, 3)} · ΔY {fmt(dy, 3)} · "
-                     f"ângulo {fmt(angle_of(_pt(a), _pt(b)), 1)}°")
+        self.message(tr("Distância {dist} m · ΔX {dx} · ΔY {dy} · ângulo {angle}°").format(
+            dist=fmt(math.hypot(dx, dy), 3), dx=fmt(dx, 3), dy=fmt(dy, 3), angle=fmt(angle_of(_pt(a), _pt(b)), 1)))
         self.reset()
 
     def preview_path(self, cursor):
@@ -731,7 +733,7 @@ class EditTool(DrawTool):
 
     def hint(self):
         if self.selecting:
-            return f"{self.label}: selecione objetos e pressione Enter"
+            return tr("{label}: selecione objetos e pressione Enter").format(label=self.label)
         return self.step_hint()
 
     def step_hint(self) -> str:
@@ -830,10 +832,10 @@ class TransformTool(EditTool):
             return
         if self.copies:
             self.doc.undo_stack.push(AddEntities(self.doc, [e.transformed(t).copy_new_id() for e in ents],
-                                                 f"{self.label} {len(ents)} objeto(s)"))
+                                                 tr("{label} {n} objeto(s)").format(label=self.label, n=len(ents))))
         else:
             self.doc.undo_stack.push(ReplaceEntities(self.doc, [e.transformed(t) for e in ents],
-                                                     f"{self.label} {len(ents)} objeto(s)"))
+                                                     tr("{label} {n} objeto(s)").format(label=self.label, n=len(ents))))
         if self.repeat:
             self.refresh_preview()
         else:
@@ -842,10 +844,10 @@ class TransformTool(EditTool):
 
 class MoveTool(TransformTool):
     name = "move"
-    label = "Mover"
+    label = tr("Mover")
 
     def step_hint(self):
-        return "Mover: ponto base" if not self.points else "Mover: ponto de destino (ex.: @2,0)"
+        return tr("Mover: ponto base") if not self.points else tr("Mover: ponto de destino (ex.: @2,0)")
 
     def transform_for(self, p):
         b = self.points[0]
@@ -854,20 +856,20 @@ class MoveTool(TransformTool):
 
 class CopyTool(MoveTool):
     name = "copy"
-    label = "Copiar"
+    label = tr("Copiar")
     copies = True
     repeat = True
 
     def step_hint(self):
-        return "Copiar: ponto base" if not self.points else "Copiar: destino (repete; Enter encerra)"
+        return tr("Copiar: ponto base") if not self.points else tr("Copiar: destino (repete; Enter encerra)")
 
 
 class RotateTool(TransformTool):
     name = "rotate"
-    label = "Rotacionar"
+    label = tr("Rotacionar")
 
     def step_hint(self):
-        return "Rotacionar: ponto base" if not self.points else "Rotacionar: ângulo (digite em graus ou clique)"
+        return tr("Rotacionar: ponto base") if not self.points else tr("Rotacionar: ângulo (digite em graus ou clique)")
 
     def step_expects(self):
         return "point_value" if self.points else "point"
@@ -887,10 +889,10 @@ class RotateTool(TransformTool):
 
 class ScaleTool(TransformTool):
     name = "scale"
-    label = "Escalar"
+    label = tr("Escalar")
 
     def step_hint(self):
-        return "Escalar: ponto base" if not self.points else "Escalar: fator (digite ou clique; distância = fator)"
+        return tr("Escalar: ponto base") if not self.points else tr("Escalar: fator (digite ou clique; distância = fator)")
 
     def step_expects(self):
         return "point_value" if self.points else "point"
@@ -908,12 +910,12 @@ class ScaleTool(TransformTool):
 
 class MirrorTool(TransformTool):
     name = "mirror"
-    label = "Espelhar"
+    label = tr("Espelhar")
     copies = True
 
     def step_hint(self):
-        return ("Espelhar: primeiro ponto do eixo" if not self.points
-                else "Espelhar: segundo ponto do eixo (os originais são mantidos)")
+        return (tr("Espelhar: primeiro ponto do eixo") if not self.points
+                else tr("Espelhar: segundo ponto do eixo (os originais são mantidos)"))
 
     def transform_for(self, p):
         if QLineF(self.points[0], p).length() < MIN_SIZE:
@@ -923,7 +925,7 @@ class MirrorTool(TransformTool):
 
 class ExplodeTool(EditTool):
     name = "explode"
-    label = "Explodir"
+    label = tr("Explodir")
 
     def on_targets(self):
         ents = self.entities()
@@ -935,24 +937,24 @@ class ExplodeTool(EditTool):
                 added += parts
         if removed:
             stack = self.doc.undo_stack
-            stack.beginMacro(f"Explodir {len(removed)} objeto(s)")
+            stack.beginMacro(tr("Explodir {n} objeto(s)").format(n=len(removed)))
             stack.push(RemoveEntities(self.doc, removed))
             stack.push(AddEntities(self.doc, added))
             stack.endMacro()
-            self.message(f"Explodir: {len(removed)} objeto(s) em {len(added)}.")
+            self.message(tr("Explodir: {n} objeto(s) em {parts}.").format(n=len(removed), parts=len(added)))
         else:
-            self.message("Explodir: nada a decompor (polilinhas, cotas e hachuras podem ser explodidas).")
+            self.message(tr("Explodir: nada a decompor (polilinhas, cotas e hachuras podem ser explodidas)."))
         self.view.request_select()
 
 
 class EraseTool(EditTool):
     name = "erase"
-    label = "Apagar"
+    label = tr("Apagar")
 
     def on_targets(self):
         ids = [e.id for e in self.entities()]
         if ids:
-            self.doc.undo_stack.push(RemoveEntities(self.doc, ids, f"Excluir {len(ids)} objeto(s)"))
+            self.doc.undo_stack.push(RemoveEntities(self.doc, ids, tr("Excluir {n} objeto(s)").format(n=len(ids))))
         self.view.request_select()
 
 
@@ -968,10 +970,10 @@ class OffsetTool(DrawTool):
     def hint(self):
         d = fmt(OffsetTool.distance)
         if self.state == "dist":
-            return f"Offset: distância (digite ou clique dois pontos; Enter usa {d} m)"
+            return tr("Offset: distância (digite ou clique dois pontos; Enter usa {d} m)").format(d=d)
         if self.state == "pick":
-            return f"Offset ({d} m): selecione linha, polilinha, círculo ou arco (Enter encerra)"
-        return "Offset: clique do lado desejado"
+            return tr("Offset ({d} m): selecione linha, polilinha, círculo ou arco (Enter encerra)").format(d=d)
+        return tr("Offset: clique do lado desejado")
 
     def expects(self):
         return "point_value" if self.state == "dist" else "point"
@@ -1006,7 +1008,7 @@ class OffsetTool(DrawTool):
             return
         res = offset_entity(self.source, OffsetTool.distance, _pt(p))
         if res is not None:
-            self.doc.undo_stack.push(AddEntities(self.doc, [res], "Offset"))
+            self.doc.undo_stack.push(AddEntities(self.doc, [res], tr("Offset")))
         self.state = "pick"
         self.source = None
 
@@ -1054,8 +1056,9 @@ class PlantingTool(DrawTool):
 
     def hint(self):
         lay = PLANTING_LAYOUTS[PlantingTool.layout].split(" ")[0].lower()
-        return (f"Maciço de {self.species.nome_popular} (espaçamento {fmt(self.spacing)} m, {lay}): "
-                f"clique dentro de uma área fechada [número = espaçamento; T = triangular, Q = quadrado]")
+        return tr("Maciço de {name} (espaçamento {spacing} m, {layout}): clique dentro de uma área fechada "
+                  "[número = espaçamento; T = triangular, Q = quadrado]").format(
+            name=self.species.nome_popular, spacing=fmt(self.spacing), layout=lay)
 
     def expects(self):
         return "point_value"
@@ -1081,15 +1084,15 @@ class PlantingTool(DrawTool):
     def add_point(self, p):
         loops = boundary_at(self.view, p)
         if not loops:
-            self.message("Maciço: nenhuma área fechada encontrada nesse ponto.")
+            self.message(tr("Maciço: nenhuma área fechada encontrada nesse ponto."))
             return
         pa = PlantingArea(loops=loops, species=self.species.id, spacing=self.spacing, layout=PlantingTool.layout)
         if pa.count == 0:
-            self.message("Maciço: a área é pequena demais para esse espaçamento.")
+            self.message(tr("Maciço: a área é pequena demais para esse espaçamento."))
             return
-        self.commit([pa], f"Maciço de {self.species.nome_popular}")
-        self.message(f"Maciço: {pa.count} mudas de {self.species.nome_popular} em {fmt(pa.area)} m² "
-                     f"({fmt(pa.density, 1)} mudas/m²).")
+        self.commit([pa], tr("Maciço de {name}").format(name=self.species.nome_popular))
+        self.message(tr("Maciço: {count} mudas de {name} em {area} m² ({density} mudas/m²).").format(
+            count=pa.count, name=self.species.nome_popular, area=fmt(pa.area), density=fmt(pa.density, 1)))
 
     def finish(self):
         self.view.request_select()
@@ -1109,11 +1112,13 @@ class PlantRowTool(DrawTool):
 
     def hint(self):
         if self.path_item is None:
-            return f"Plantas em linha ({self.species.nome_popular}): clique numa linha, polilinha, arco ou círculo"
-        mode = "das pontas" if PlantRowTool.from_ends else "centralizado"
+            return tr("Plantas em linha ({name}): clique numa linha, polilinha, arco ou círculo").format(
+                name=self.species.nome_popular)
+        mode = tr("das pontas") if PlantRowTool.from_ends else "centralizado"
         n = len(self._positions())
-        return (f"Plantas em linha: {n} × {self.species.nome_popular} a cada {fmt(self.spacing)} m ({mode}). "
-                f"Enter confirma [número = espaçamento; P = pontas/centralizado]")
+        return tr("Plantas em linha: {n} × {name} a cada {spacing} m ({mode}). Enter confirma "
+                  "[número = espaçamento; P = pontas/centralizado]").format(
+            n=n, name=self.species.nome_popular, spacing=fmt(self.spacing), mode=mode)
 
     def expects(self):
         return "point" if self.path_item is None else "value"
@@ -1163,8 +1168,8 @@ class PlantRowTool(DrawTool):
         sp = self.species
         plants = [Plant(position=pos, species=sp.id, canopy=sp.copa, height=sp.altura) for pos in self._positions()]
         if plants:
-            self.commit(plants, f"{len(plants)} × {sp.nome_popular} em linha")
-            self.message(f"Plantas em linha: {len(plants)} × {sp.nome_popular}.")
+            self.commit(plants, tr("{n} × {name} em linha").format(n=len(plants), name=sp.nome_popular))
+            self.message(tr("Plantas em linha: {n} × {name}.").format(n=len(plants), name=sp.nome_popular))
         self.path_item = None
         self.reset()
 
@@ -1180,7 +1185,7 @@ class TrimTool(DrawTool):
     name = "trim"
 
     def hint(self):
-        return "Aparar: clique no trecho a remover (repete; Enter encerra)"
+        return tr("Aparar: clique no trecho a remover (repete; Enter encerra)")
 
     def wants_snap(self):
         return False
@@ -1192,9 +1197,9 @@ class TrimTool(DrawTool):
         cutters = _cutting_entities(self.view, it.sceneBoundingRect(), it)
         parts = trim_entity(it.entity, _pt(p), cutters)
         if parts is None:
-            self.message("Aparar: nenhuma interseção com outros objetos.")
+            self.message(tr("Aparar: nenhuma interseção com outros objetos."))
             return
-        replace_with(self.doc, it.entity, parts, "Aparar")
+        replace_with(self.doc, it.entity, parts, tr("Aparar"))
 
     def finish(self):
         self.view.request_select()
@@ -1204,7 +1209,7 @@ class ExtendTool(DrawTool):
     name = "extend"
 
     def hint(self):
-        return "Estender: clique perto da ponta a estender (repete; Enter encerra)"
+        return tr("Estender: clique perto da ponta a estender (repete; Enter encerra)")
 
     def wants_snap(self):
         return False
@@ -1216,9 +1221,9 @@ class ExtendTool(DrawTool):
         view_rect = self.view.mapToScene(self.view.viewport().rect()).boundingRect()
         new = extend_entity(it.entity, _pt(p), _cutting_entities(self.view, view_rect, it))
         if new is None:
-            self.message("Estender: nenhum limite visível nessa direção.")
+            self.message(tr("Estender: nenhum limite visível nessa direção."))
             return
-        self.doc.undo_stack.push(ReplaceEntities(self.doc, [new], "Estender"))
+        self.doc.undo_stack.push(ReplaceEntities(self.doc, [new], tr("Estender")))
 
     def finish(self):
         self.view.request_select()
@@ -1237,18 +1242,18 @@ class LabelTool(EditTool):
     """Rótulo de plantas: texto com a quantidade e linhas de chamada."""
 
     name = "label"
-    label = "Rótulo"
+    label = tr("Rótulo")
 
     def entities(self):
         return [e for e in super().entities() if isinstance(e, (Plant, PlantingArea))]
 
     def on_targets(self):
         if not self.entities():
-            self.message("Rótulo: selecione plantas ou maciços.")
+            self.message(tr("Rótulo: selecione plantas ou maciços."))
             self.view.request_select()
 
     def step_hint(self):
-        return "Rótulo: clique a posição do texto"
+        return tr("Rótulo: clique a posição do texto")
 
     def _lines(self) -> list[str]:
         counts: dict[str, int] = {}
@@ -1291,7 +1296,7 @@ class LabelTool(EditTool):
         h = TextTool.height
         ents = [Line(p1=a, p2=b) for a, b in self._leaders(p)]
         ents.append(Text(position=(p.x() + h * 0.4, p.y() + h * 0.4), text="\n".join(self._lines()), height=h))
-        self.commit(ents, "Rótulo de plantas")
+        self.commit(ents, tr("Rótulo de plantas"))
         self.view.request_select()
 
 
@@ -1307,9 +1312,9 @@ class ContourTool(PolylineTool):
     def hint(self):
         z = fmt(ContourTool.elevation)
         if not self.points:
-            return (f"Curva de nível (cota {z} m): primeiro vértice "
-                    f"[número = cota; próxima curva +{fmt(ContourTool.interval)} m]")
-        return f"Curva de nível (cota {z} m): próximo vértice [F = fechar] (Enter termina)"
+            return tr("Curva de nível (cota {z} m): primeiro vértice [número = cota; próxima curva +{interval} m]"
+                      ).format(z=z, interval=fmt(ContourTool.interval))
+        return tr("Curva de nível (cota {z} m): próximo vértice [F = fechar] (Enter termina)").format(z=z)
 
     def expects(self):
         return "point_value" if not self.points else "point"
@@ -1325,7 +1330,7 @@ class ContourTool(PolylineTool):
         pts = [_pt(q) for q in self.points]
         if len(pts) >= (3 if closed else 2):
             self.commit([Contour(vertices=pts, closed=closed, elevation=ContourTool.elevation)],
-                        f"Curva de nível {fmt(ContourTool.elevation)}")
+                        tr("Curva de nível {z}").format(z=fmt(ContourTool.elevation)))
             ContourTool.elevation += ContourTool.interval
         self.reset()
 
@@ -1335,7 +1340,7 @@ class SpotHeightTool(DrawTool):
     elevation = 0.0
 
     def hint(self):
-        return f"Cota de nível ({fmt(SpotHeightTool.elevation)} m): clique o ponto [número = cota]"
+        return tr("Cota de nível ({z} m): clique o ponto [número = cota]").format(z=fmt(SpotHeightTool.elevation))
 
     def expects(self):
         return "point_value"
@@ -1350,7 +1355,7 @@ class SpotHeightTool(DrawTool):
 
     def add_point(self, p):
         self.commit([SpotHeight(position=_pt(p), elevation=SpotHeightTool.elevation)],
-                    f"Cota de nível {fmt(SpotHeightTool.elevation)}")
+                    tr("Cota de nível {z}").format(z=fmt(SpotHeightTool.elevation)))
 
     def preview_path(self, cursor):
         sh = SpotHeight(position=_pt(cursor), elevation=SpotHeightTool.elevation)
@@ -1381,13 +1386,13 @@ class ElevationTool(DrawTool):
     def hint(self):
         n = len(self.points)
         if n == 0:
-            return "Vista: primeiro ponto da linha de corte"
+            return tr("Vista: primeiro ponto da linha de corte")
         if n == 1:
-            return "Vista: segundo ponto da linha de corte"
+            return tr("Vista: segundo ponto da linha de corte")
         if n == 2:
-            d = "sem limite" if ElevationTool.depth <= 0 else f"{fmt(ElevationTool.depth)} m"
-            return f"Vista: clique do lado para onde a vista olha [profundidade {d}; número = profundidade, 0 = sem limite]"
-        return "Vista: clique onde colocar o desenho (canto inferior esquerdo)"
+            d = tr("sem limite") if ElevationTool.depth <= 0 else f"{fmt(ElevationTool.depth)} m"
+            return tr("Vista: clique do lado para onde a vista olha [profundidade {d}; número = profundidade, 0 = sem limite]").format(d=d)
+        return tr("Vista: clique onde colocar o desenho (canto inferior esquerdo)")
 
     def expects(self):
         return "point_value" if len(self.points) == 2 else "point"
@@ -1443,9 +1448,10 @@ class ElevationTool(DrawTool):
             self.points.append(p)
             return
         ev = replace(self._ev, origin=_pt(p))
-        self.commit([ev], f"Vista {ev.name}")
+        self.commit([ev], tr("Vista {name}").format(name=ev.name))
         n_plants = len(elevation_data(self.doc, self.view.catalog, ev).plants)
-        self.message(f"Vista {ev.name}: {n_plants} planta(s). Ajuste lado, profundidade e cota em Propriedades.")
+        self.message(tr("Vista {name}: {n} planta(s). Ajuste lado, profundidade e cota em Propriedades.").format(
+            name=ev.name, n=n_plants))
         self.reset()
 
     def preview_path(self, cursor):
