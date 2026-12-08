@@ -15,6 +15,7 @@ from leafdraw.core.commands import AddEntities
 from leafdraw.core.coords import direct_distance, parse_input
 from leafdraw.core.entities import Contour, ElevationView, Plant, PlantingArea, SpotHeight, union_bounds
 from leafdraw.core.geom import intersections, nearest_on, perpendicular_feet
+from leafdraw.i18n import tr
 from leafdraw.ui import theme
 from leafdraw.ui.items2d import PICK_TOLERANCE_PX, EntityItem, MoveGizmo, SnapMarker, cosmetic_pen
 from leafdraw.ui.tools import SelectTool, Tool
@@ -283,17 +284,17 @@ class Viewport2D(QGraphicsView):
         if parsed.kind == "value":
             if want in ("value", "point_value"):
                 if not tool.input_value(parsed.value):
-                    raise ValueError("valor não aceito")
+                    raise ValueError(tr("valor não aceito"))
             elif base is not None:
                 p = direct_distance(base, (self.last_cursor.x(), self.last_cursor.y()), parsed.value)
                 if p is None:
-                    raise ValueError("mova o cursor para indicar a direção")
+                    raise ValueError(tr("mova o cursor para indicar a direção"))
                 tool.input_point(QPointF(*p))
             else:
-                raise ValueError("digite um ponto (x,y)")
+                raise ValueError(tr("digite um ponto (x,y)"))
         else:
             if want == "value":
-                raise ValueError("digite um número")
+                raise ValueError(tr("digite um número"))
             tool.input_point(QPointF(*parsed.point))
         tool.move(None, self.last_cursor)
         return True
@@ -312,7 +313,7 @@ class Viewport2D(QGraphicsView):
             return
         plant = Plant(position=(p.x(), p.y()), species=sp.id, canopy=sp.copa, height=sp.altura,
                       layer=self.doc.current_layer)
-        self.doc.undo_stack.push(AddEntities(self.doc, [plant], f"Inserir {sp.nome_popular}"))
+        self.doc.undo_stack.push(AddEntities(self.doc, [plant], tr("Inserir {name}").format(name=sp.nome_popular)))
 
     # --- escala e grade ---------------------------------------------------
 

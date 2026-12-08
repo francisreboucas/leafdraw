@@ -7,9 +7,11 @@ from PySide6.QtWidgets import (QHBoxLayout, QHeaderView, QLabel, QPushButton, QT
                                QVBoxLayout, QWidget)
 
 from leafdraw.core.schedule import area_schedule, plant_schedule
+from leafdraw.i18n import tr
 
 ROLE_ID = Qt.ItemDataRole.UserRole
-COLUMNS = ["Espécie", "Nome científico", "Origem", "Isoladas", "Maciço", "Área (m²)", "Total"]
+COLUMNS = [tr("Espécie"), tr("Nome científico"), tr("Origem"), tr("Isoladas"), tr("Maciço"), tr("Área (m²)"),
+           tr("Total")]
 
 
 def _n(v: float) -> str:
@@ -37,7 +39,7 @@ class SchedulePanel(QWidget):
         self.tree.itemDoubleClicked.connect(self._on_double)
 
         self.summary = QLabel()
-        export = QPushButton("Exportar CSV…")
+        export = QPushButton(tr("Exportar CSV…"))
         export.clicked.connect(self.exportRequested)
         row = QHBoxLayout()
         row.addWidget(self.summary, 1)
@@ -77,7 +79,7 @@ class SchedulePanel(QWidget):
         for r in plants:
             if r.categoria != cat:
                 cat = r.categoria
-                head = QTreeWidgetItem([cat or "Sem categoria"])
+                head = QTreeWidgetItem([tr(cat) or tr("Sem categoria")])
                 head.setFont(0, bold)
                 head.setFlags(Qt.ItemFlag.ItemIsEnabled)
                 self.tree.addTopLevelItem(head)
@@ -92,16 +94,17 @@ class SchedulePanel(QWidget):
             self.tree.addTopLevelItem(it)
         areas = area_schedule(self.doc)
         if areas:
-            head = QTreeWidgetItem(["Revestimentos (hachuras)"])
+            head = QTreeWidgetItem([tr("Revestimentos (hachuras)")])
             head.setFont(0, bold)
             head.setFlags(Qt.ItemFlag.ItemIsEnabled)
             self.tree.addTopLevelItem(head)
             for a in areas:
-                it = QTreeWidgetItem([a.label, f"{a.count} hachura(s)", "", "", "", _n(a.area), ""])
+                it = QTreeWidgetItem([a.label, tr("{count} hachura(s)").format(count=a.count), "", "", "", _n(a.area),
+                                      ""])
                 it.setTextAlignment(5, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self.tree.addTopLevelItem(it)
         total = sum(r.total for r in plants)
-        self.summary.setText(f"{len(plants)} espécie(s) · {total} muda(s)")
+        self.summary.setText(tr("{n} espécie(s) · {total} muda(s)").format(n=len(plants), total=total))
 
     def _on_double(self, it, _col):
         sid = it.data(0, ROLE_ID)

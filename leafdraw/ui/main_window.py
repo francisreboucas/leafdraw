@@ -18,6 +18,7 @@ from leafdraw.core.document import Document
 from leafdraw.core.dxf_io import dwg_supported, export_dxf, import_drawing, read_drawing
 from leafdraw.core.fileio import EXTENSION, load_document, save_document, used_species
 from leafdraw.core.schedule import area_schedule, plant_schedule, to_csv
+from leafdraw.i18n import available_languages, language, save_language, tr
 from leafdraw.ui import tools as T
 from leafdraw.ui.about_dialog import AboutDialog
 from leafdraw.ui.catalog_dialog import CatalogDialog
@@ -34,7 +35,7 @@ from leafdraw.ui.panels.schedule_panel import SchedulePanel
 from leafdraw.ui.viewport2d import SNAP_MODES, Viewport2D
 from leafdraw.ui.viewport3d import Viewport3D
 
-FILE_FILTER = f"Projetos LeafDraw (*{EXTENSION})"
+FILE_FILTER = tr("Projetos LeafDraw (*{EXTENSION})").format(EXTENSION=EXTENSION)
 
 
 @dataclass(frozen=True)
@@ -47,37 +48,37 @@ class ToolCommand:
 
 
 TOOL_COMMANDS = [
-    ToolCommand("select", "Selecionar", ("S", "SEL"), T.SelectTool, "draw"),
-    ToolCommand("line", "Linha", ("L", "LINHA"), T.LineTool, "draw"),
-    ToolCommand("polyline", "Polilinha", ("PL", "PLINE"), T.PolylineTool, "draw"),
-    ToolCommand("rect", "Retângulo", ("REC", "RET"), T.RectTool, "draw"),
-    ToolCommand("circle", "Círculo", ("C", "CI"), T.CircleTool, "draw"),
-    ToolCommand("arc", "Arco", ("A", "ARCO"), T.ArcTool, "draw"),
-    ToolCommand("text", "Texto", ("T", "TX", "TEXTO"), T.TextTool, "draw"),
-    ToolCommand("dimension", "Cota", ("COT", "DIM"), T.DimensionTool, "draw"),
-    ToolCommand("hatch", "Hachura", ("H", "HA", "HACH"), T.HatchTool, "draw"),
-    ToolCommand("move", "Mover", ("M", "MOVER"), T.MoveTool, "modify"),
-    ToolCommand("copy", "Copiar", ("CO", "CP", "COPIAR"), T.CopyTool, "modify"),
-    ToolCommand("rotate", "Rotacionar", ("RO", "ROT"), T.RotateTool, "modify"),
-    ToolCommand("scale", "Escalar", ("SC", "ES", "ESCALA"), T.ScaleTool, "modify"),
-    ToolCommand("mirror", "Espelhar", ("MI", "ESP"), T.MirrorTool, "modify"),
-    ToolCommand("offset", "Offset", ("O", "OF", "OFFSET"), T.OffsetTool, "modify"),
-    ToolCommand("explode", "Explodir", ("X", "EXP"), T.ExplodeTool, "modify"),
-    ToolCommand("erase", "Apagar", ("E", "APAGAR"), T.EraseTool, "modify"),
-    ToolCommand("trim", "Aparar", ("TR", "AP", "APARAR"), T.TrimTool, "modify"),
-    ToolCommand("extend", "Estender", ("EST", "EXT", "ESTENDER"), T.ExtendTool, "modify"),
-    ToolCommand("distance", "Medir distância", ("DI", "MED"), T.DistanceTool, "modify"),
-    ToolCommand("label", "Rótulo de plantas", ("ETQ", "ROTULO"), T.LabelTool, "landscape"),
-    ToolCommand("contour", "Curva de nível", ("CN", "CURVA"), T.ContourTool, "landscape"),
-    ToolCommand("spot", "Cota de nível", ("NV", "COTANIVEL"), T.SpotHeightTool, "landscape"),
-    ToolCommand("elevation", "Vista (elevação)", ("VISTA", "VI", "ELEV"), T.ElevationTool, "landscape"),
+    ToolCommand("select", tr("Selecionar"), ("S", "SEL"), T.SelectTool, "draw"),
+    ToolCommand("line", tr("Linha"), ("L", "LINHA"), T.LineTool, "draw"),
+    ToolCommand("polyline", tr("Polilinha"), ("PL", "PLINE"), T.PolylineTool, "draw"),
+    ToolCommand("rect", tr("Retângulo"), ("REC", "RET"), T.RectTool, "draw"),
+    ToolCommand("circle", tr("Círculo"), ("C", "CI"), T.CircleTool, "draw"),
+    ToolCommand("arc", tr("Arco"), ("A", "ARCO"), T.ArcTool, "draw"),
+    ToolCommand("text", tr("Texto"), ("T", "TX", "TEXTO"), T.TextTool, "draw"),
+    ToolCommand("dimension", tr("Cota"), ("COT", "DIM"), T.DimensionTool, "draw"),
+    ToolCommand("hatch", tr("Hachura"), ("H", "HA", "HACH"), T.HatchTool, "draw"),
+    ToolCommand("move", tr("Mover"), ("M", "MOVER"), T.MoveTool, "modify"),
+    ToolCommand("copy", tr("Copiar"), ("CO", "CP", "COPIAR"), T.CopyTool, "modify"),
+    ToolCommand("rotate", tr("Rotacionar"), ("RO", "ROT"), T.RotateTool, "modify"),
+    ToolCommand("scale", tr("Escalar"), ("SC", "ES", "ESCALA"), T.ScaleTool, "modify"),
+    ToolCommand("mirror", tr("Espelhar"), ("MI", "ESP"), T.MirrorTool, "modify"),
+    ToolCommand("offset", tr("Offset"), ("O", "OF", "OFFSET"), T.OffsetTool, "modify"),
+    ToolCommand("explode", tr("Explodir"), ("X", "EXP"), T.ExplodeTool, "modify"),
+    ToolCommand("erase", tr("Apagar"), ("E", "APAGAR"), T.EraseTool, "modify"),
+    ToolCommand("trim", tr("Aparar"), ("TR", "AP", "APARAR"), T.TrimTool, "modify"),
+    ToolCommand("extend", tr("Estender"), ("EST", "EXT", "ESTENDER"), T.ExtendTool, "modify"),
+    ToolCommand("distance", tr("Medir distância"), ("DI", "MED"), T.DistanceTool, "modify"),
+    ToolCommand("label", tr("Rótulo de plantas"), ("ETQ", "ROTULO"), T.LabelTool, "landscape"),
+    ToolCommand("contour", tr("Curva de nível"), ("CN", "CURVA"), T.ContourTool, "landscape"),
+    ToolCommand("spot", tr("Cota de nível"), ("NV", "COTANIVEL"), T.SpotHeightTool, "landscape"),
+    ToolCommand("elevation", tr("Vista (elevação)"), ("VISTA", "VI", "ELEV"), T.ElevationTool, "landscape"),
 ]
 
 # ferramentas que dependem da espécie escolhida no Gerenciador de Objetos
 SPECIES_TOOLS = {
-    "plant": ("Planta isolada", ("PLANTA",), T.PlantTool),
-    "planting": ("Maciço", ("MAC", "MACICO"), T.PlantingTool),
-    "plantrow": ("Plantas em linha", ("LIN", "EMLINHA"), T.PlantRowTool),
+    "plant": (tr("Planta isolada"), ("PLANTA",), T.PlantTool),
+    "planting": (tr("Maciço"), ("MAC", "MACICO"), T.PlantingTool),
+    "plantrow": (tr("Plantas em linha"), ("LIN", "EMLINHA"), T.PlantRowTool),
 }
 
 
@@ -105,8 +106,8 @@ class MainWindow(QMainWindow):
                                       current_camera=lambda: self.view3d.cam.state())
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
-        self.tabs.addTab(self.splitter, "Modelo")
-        self.tabs.addTab(self.composer, "Folhas")
+        self.tabs.addTab(self.splitter, tr("Modelo"))
+        self.tabs.addTab(self.composer, tr("Folhas"))
         self.setCentralWidget(self.tabs)
 
         self._build_docks()
@@ -151,25 +152,25 @@ class MainWindow(QMainWindow):
     def _build_docks(self):
         A = Qt.DockWidgetArea
         self.layers_panel = LayersPanel(self.doc)
-        self.layers_dock = self._dock("Camadas", self.layers_panel, A.LeftDockWidgetArea, "dock_layers")
-        self.history_dock = self._dock("Histórico", QUndoView(self.doc.undo_stack), A.LeftDockWidgetArea,
+        self.layers_dock = self._dock(tr("Camadas"), self.layers_panel, A.LeftDockWidgetArea, "dock_layers")
+        self.history_dock = self._dock(tr("Histórico"), QUndoView(self.doc.undo_stack), A.LeftDockWidgetArea,
                                        "dock_history")
         self.tabifyDockWidget(self.layers_dock, self.history_dock)
         self.layers_dock.raise_()
 
         self.catalog_panel = CatalogPanel(self.catalog)
-        self.catalog_dock = self._dock("Gerenciador de Objetos", self.catalog_panel, A.RightDockWidgetArea,
+        self.catalog_dock = self._dock(tr("Gerenciador de Objetos"), self.catalog_panel, A.RightDockWidgetArea,
                                        "dock_catalog")
         self.props_panel = PropertiesPanel(self.doc, self.catalog, self.view2d)
-        self.props_dock = self._dock("Propriedades", self.props_panel, A.RightDockWidgetArea, "dock_props")
+        self.props_dock = self._dock(tr("Propriedades"), self.props_panel, A.RightDockWidgetArea, "dock_props")
         self.schedule_panel = SchedulePanel(self.doc, self.catalog)
-        self.schedule_dock = self._dock("Quantitativos", self.schedule_panel, A.RightDockWidgetArea,
+        self.schedule_dock = self._dock(tr("Quantitativos"), self.schedule_panel, A.RightDockWidgetArea,
                                         "dock_schedule")
         self.tabifyDockWidget(self.props_dock, self.schedule_dock)
         self.props_dock.raise_()
 
         self.cmdline = CommandLine()
-        self.cmd_dock = self._dock("Linha de comando", self.cmdline, A.BottomDockWidgetArea, "dock_cmd")
+        self.cmd_dock = self._dock(tr("Linha de comando"), self.cmdline, A.BottomDockWidgetArea, "dock_cmd")
 
     def _action(self, text, slot=None, shortcut=None, icon_name=None, std_icon=None, checkable=False, tip=None):
         a = QAction(text, self)
@@ -190,28 +191,28 @@ class MainWindow(QMainWindow):
 
     def _build_actions(self):
         SP = QStyle.StandardPixmap
-        self.act_new = self._action("&Novo", self.file_new, QKeySequence.StandardKey.New, std_icon=SP.SP_FileIcon)
-        self.act_open = self._action("&Abrir…", self.file_open, QKeySequence.StandardKey.Open,
+        self.act_new = self._action(tr("&Novo"), self.file_new, QKeySequence.StandardKey.New, std_icon=SP.SP_FileIcon)
+        self.act_open = self._action(tr("&Abrir…"), self.file_open, QKeySequence.StandardKey.Open,
                                      std_icon=SP.SP_DialogOpenButton)
-        self.act_save = self._action("&Salvar", self.file_save, QKeySequence.StandardKey.Save,
+        self.act_save = self._action(tr("&Salvar"), self.file_save, QKeySequence.StandardKey.Save,
                                      std_icon=SP.SP_DialogSaveButton)
-        self.act_save_as = self._action("Salvar &como…", self.file_save_as, QKeySequence.StandardKey.SaveAs)
-        self.act_import = self._action("&Importar DXF/DWG…", self.import_cad, "Ctrl+I", icon_name="import")
-        self.act_export = self._action("&Exportar DXF…", self.export_cad, "Ctrl+Shift+E", icon_name="export")
-        self.act_project = self._action("Dados do &projeto…", self.edit_project)
-        self.act_pdf = self._action("Exportar &PDF das folhas…", lambda: self.composer.export_pdf(all_sheets=True),
+        self.act_save_as = self._action(tr("Salvar &como…"), self.file_save_as, QKeySequence.StandardKey.SaveAs)
+        self.act_import = self._action(tr("&Importar DXF/DWG…"), self.import_cad, "Ctrl+I", icon_name="import")
+        self.act_export = self._action(tr("&Exportar DXF…"), self.export_cad, "Ctrl+Shift+E", icon_name="export")
+        self.act_project = self._action(tr("Dados do &projeto…"), self.edit_project)
+        self.act_pdf = self._action(tr("Exportar &PDF das folhas…"), lambda: self.composer.export_pdf(all_sheets=True),
                                     "Ctrl+Shift+P")
-        self.act_print = self._action("Im&primir folhas…", self.print_sheets, QKeySequence.StandardKey.Print)
-        self.act_quit = self._action("Sai&r", self.close, QKeySequence.StandardKey.Quit)
+        self.act_print = self._action(tr("Im&primir folhas…"), self.print_sheets, QKeySequence.StandardKey.Print)
+        self.act_quit = self._action(tr("Sai&r"), self.close, QKeySequence.StandardKey.Quit)
 
-        self.act_undo = self.doc.undo_stack.createUndoAction(self, "&Desfazer")
+        self.act_undo = self.doc.undo_stack.createUndoAction(self, tr("&Desfazer"))
         self.act_undo.setShortcut(QKeySequence.StandardKey.Undo)
         self.act_undo.setIcon(self.style().standardIcon(SP.SP_ArrowBack))
-        self.act_redo = self.doc.undo_stack.createRedoAction(self, "&Refazer")
+        self.act_redo = self.doc.undo_stack.createRedoAction(self, tr("&Refazer"))
         self.act_redo.setShortcut(QKeySequence.StandardKey.Redo)
         self.act_redo.setIcon(self.style().standardIcon(SP.SP_ArrowForward))
-        self.act_delete = self._action("&Excluir", self.delete_selection, QKeySequence.StandardKey.Delete)
-        self.act_select_all = self._action("Selecionar &tudo", self.view2d.select_all,
+        self.act_delete = self._action(tr("&Excluir"), self.delete_selection, QKeySequence.StandardKey.Delete)
+        self.act_select_all = self._action(tr("Selecionar &tudo"), self.view2d.select_all,
                                            QKeySequence.StandardKey.SelectAll)
 
         self.tool_group = QActionGroup(self)
@@ -224,19 +225,21 @@ class MainWindow(QMainWindow):
             self.tool_actions[cmd.name] = a
         for mode, (label, aliases, _cls) in SPECIES_TOOLS.items():
             a = self._action(label, None, icon_name=mode, checkable=True,
-                             tip=f"{label} com a espécie escolhida no Gerenciador de Objetos [{', '.join(aliases)}]")
+                             tip=tr("{label} com a espécie escolhida no Gerenciador de Objetos [{join}]")
+                                 .format(label=label, join=', '.join(aliases)))
             a.triggered.connect(lambda _c=False, m=mode: self._species_tool_from_catalog(m))
             self.tool_group.addAction(a)
             self.tool_actions[mode] = a
         self.tool_actions["select"].setChecked(True)
-        self.act_catalog = self._action("&Catálogo de espécies…", self.edit_catalog)
-        self.act_export_schedule = self._action("Exportar &quantitativos (CSV)…", self.export_schedule,
+        self.act_catalog = self._action(tr("&Catálogo de espécies…"), self.edit_catalog)
+        self.act_export_schedule = self._action(tr("Exportar &quantitativos (CSV)…"), self.export_schedule,
                                                 icon_name="schedule")
 
-        self.act_zoom_ext = self._action("Zoom &extensão", self.zoom_extents, "Home", icon_name="zoom_extents")
+        self.act_zoom_ext = self._action(tr("Zoom &extensão"), self.zoom_extents, "Home", icon_name="zoom_extents")
         self.layout_group = QActionGroup(self)
         self.layout_actions = {}
-        for name, text, key in (("2d", "Somente 2D", "F5"), ("3d", "Somente 3D", "F6"), ("split", "2D + 3D", "F7")):
+        for name, text, key in (("2d", tr("Somente 2D"), "F5"), ("3d", tr("Somente 3D"), "F6"),
+                                ("split", "2D + 3D", "F7")):
             a = self._action(text, None, key, icon_name=f"layout_{name}", checkable=True)
             a.triggered.connect(lambda _c=False, n=name: self.set_layout(n))
             self.layout_group.addAction(a)
@@ -244,12 +247,13 @@ class MainWindow(QMainWindow):
         self.layout_actions["split"].setChecked(True)
 
         self.cam_actions = []
-        for name, text in (("top", "Topo"), ("front", "Frente"), ("right", "Direita"), ("persp", "Perspectiva")):
+        for name, text in (("top", tr("Topo")), ("front", tr("Frente")), ("right", tr("Direita")),
+                           ("persp", tr("Perspectiva"))):
             a = self._action(f"3D: {text}", lambda _c=False, n=name: self.set_camera(n), icon_name=f"cam_{name}")
             self.cam_actions.append(a)
-        self.act_ortho = self._action("3D: Projeção ortogonal", self.view3d.set_ortho, checkable=True)
-        self.act_focus3d = self._action("3D: Focar seleção", self.view3d.focus_selection,
-                                        tip="Enquadra a seleção na vista 3D (tecla F na vista 3D)")
+        self.act_ortho = self._action(tr("3D: Projeção ortogonal"), self.view3d.set_ortho, checkable=True)
+        self.act_focus3d = self._action(tr("3D: Focar seleção"), self.view3d.focus_selection,
+                                        tip=tr("Enquadra a seleção na vista 3D (tecla F na vista 3D)"))
         self.exag_group = QActionGroup(self)
         for k in (1, 2, 5, 10):
             a = self._action(f"{k}×", None, checkable=True)
@@ -257,12 +261,12 @@ class MainWindow(QMainWindow):
             a.setChecked(k == 1)
             self.exag_group.addAction(a)
 
-        self.act_snap_grid = self._action("Snap na grade", lambda v: setattr(self.view2d, "snap_grid", v),
+        self.act_snap_grid = self._action(tr("Snap na grade"), lambda v: setattr(self.view2d, "snap_grid", v),
                                           "F9", checkable=True)
-        self.act_snap_obj = self._action("Snap em objetos", lambda v: setattr(self.view2d, "snap_objects", v),
+        self.act_snap_obj = self._action(tr("Snap em objetos"), lambda v: setattr(self.view2d, "snap_objects", v),
                                          "F3", checkable=True)
         self.act_snap_obj.setChecked(True)
-        self.act_ortho2d = self._action("Modo orto", lambda v: setattr(self.view2d, "ortho", v), "F8",
+        self.act_ortho2d = self._action(tr("Modo orto"), lambda v: setattr(self.view2d, "ortho", v), "F8",
                                         checkable=True)
         self.snap_mode_actions = []
         for mode in SNAP_MODES:
@@ -273,7 +277,7 @@ class MainWindow(QMainWindow):
 
     def _build_menus_and_toolbars(self):
         mb = self.menuBar()
-        m = mb.addMenu("&Arquivo")
+        m = mb.addMenu(tr("&Arquivo"))
         m.addActions([self.act_new, self.act_open, self.act_save, self.act_save_as])
         m.addSeparator()
         m.addActions([self.act_import, self.act_export])
@@ -282,7 +286,7 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addAction(self.act_quit)
 
-        m = mb.addMenu("&Editar")
+        m = mb.addMenu(tr("&Editar"))
         m.addActions([self.act_undo, self.act_redo])
         m.addSeparator()
         m.addActions([self.act_delete, self.act_select_all])
@@ -291,11 +295,11 @@ class MainWindow(QMainWindow):
         modify = [self.tool_actions[c.name] for c in TOOL_COMMANDS if c.group == "modify"]
         landscape = [self.tool_actions[m] for m in SPECIES_TOOLS] + [
             self.tool_actions[c.name] for c in TOOL_COMMANDS if c.group == "landscape"]
-        m = mb.addMenu("&Desenhar")
+        m = mb.addMenu(tr("&Desenhar"))
         m.addActions(draw)
-        m = mb.addMenu("&Modificar")
+        m = mb.addMenu(tr("&Modificar"))
         m.addActions(modify)
-        m = mb.addMenu("&Paisagismo")
+        m = mb.addMenu(tr("&Paisagismo"))
         m.addActions(landscape)
         m.addSeparator()
         m.addAction(self.schedule_dock.toggleViewAction())
@@ -303,14 +307,14 @@ class MainWindow(QMainWindow):
         m.addSeparator()
         m.addAction(self.act_catalog)
 
-        m = mb.addMenu("&Ferramentas")
+        m = mb.addMenu(tr("&Ferramentas"))
         m.addActions([self.act_snap_obj, self.act_snap_grid, self.act_ortho2d])
-        sm = m.addMenu("Modos de snap")
+        sm = m.addMenu(tr("Modos de snap"))
         sm.addActions(self.snap_mode_actions)
 
-        m = mb.addMenu("&Vistas")
-        m.addAction(self._action("&Modelo", lambda: self.tabs.setCurrentIndex(0), "Ctrl+1"))
-        m.addAction(self._action("&Folhas", lambda: self.tabs.setCurrentIndex(1), "Ctrl+2"))
+        m = mb.addMenu(tr("&Vistas"))
+        m.addAction(self._action(tr("&Modelo"), lambda: self.tabs.setCurrentIndex(0), "Ctrl+1"))
+        m.addAction(self._action(tr("&Folhas"), lambda: self.tabs.setCurrentIndex(1), "Ctrl+2"))
         m.addSeparator()
         m.addAction(self.act_zoom_ext)
         m.addSeparator()
@@ -319,17 +323,26 @@ class MainWindow(QMainWindow):
         m.addActions(self.cam_actions)
         m.addAction(self.act_ortho)
         m.addAction(self.act_focus3d)
-        em = m.addMenu("3D: Exagero vertical do terreno")
+        em = m.addMenu(tr("3D: Exagero vertical do terreno"))
         em.addActions(self.exag_group.actions())
 
-        m = mb.addMenu("&Janelas")
+        m = mb.addMenu(tr("&Janelas"))
         for dock in (self.layers_dock, self.history_dock, self.catalog_dock, self.props_dock, self.schedule_dock,
                      self.cmd_dock):
             m.addAction(dock.toggleViewAction())
 
-        m = mb.addMenu("Aj&uda")
-        m.addAction(self._action("&Comandos e atalhos", self.show_commands_help))
-        m.addAction(self._action("&Sobre o LeafDraw", self.about))
+        m = mb.addMenu(tr("Aj&uda"))
+        m.addAction(self._action(tr("&Comandos e atalhos"), self.show_commands_help))
+        lm = m.addMenu(tr("&Idioma"))
+        self.lang_group = QActionGroup(self)
+        for code, name in available_languages().items():
+            a = QAction(name, self)
+            a.setCheckable(True)
+            a.setChecked(code == language())
+            a.triggered.connect(lambda _c=False, c=code: self.set_ui_language(c))
+            self.lang_group.addAction(a)
+            lm.addAction(a)
+        m.addAction(self._action(tr("&Sobre o LeafDraw"), self.about))
 
         def toolbar(title, name, actions, area=Qt.ToolBarArea.TopToolBarArea):
             tb = QToolBar(title, self)
@@ -339,12 +352,12 @@ class MainWindow(QMainWindow):
             self.addToolBar(area, tb)
             return tb
 
-        tb = toolbar("Arquivo", "tb_file", [self.act_new, self.act_open, self.act_save, self.act_import])
+        tb = toolbar(tr("Arquivo"), "tb_file", [self.act_new, self.act_open, self.act_save, self.act_import])
         tb.addSeparator()
         tb.addActions([self.act_undo, self.act_redo])
 
-        tb = toolbar("Camada", "tb_layer", [])
-        tb.addWidget(QLabel(" Camada: "))
+        tb = toolbar(tr("Camada"), "tb_layer", [])
+        tb.addWidget(QLabel(tr(" Camada: ")))
         self.layer_combo = QComboBox()
         self.layer_combo.setMinimumWidth(150)
         self.layer_combo.activated.connect(lambda i: self.doc.set_current_layer(self.layer_combo.itemData(i)))
@@ -353,22 +366,23 @@ class MainWindow(QMainWindow):
             sig.connect(self._refresh_layer_combo)
         self._refresh_layer_combo()
 
-        tb = toolbar("Vistas", "tb_views", [self.act_zoom_ext])
+        tb = toolbar(tr("Vistas"), "tb_views", [self.act_zoom_ext])
         tb.addSeparator()
         tb.addActions(self.layout_group.actions())
         tb.addSeparator()
         tb.addActions(self.cam_actions)
 
-        toolbar("Desenhar", "tb_draw", draw, Qt.ToolBarArea.LeftToolBarArea)
-        toolbar("Modificar", "tb_modify", modify, Qt.ToolBarArea.LeftToolBarArea)
-        toolbar("Paisagismo", "tb_landscape", landscape, Qt.ToolBarArea.LeftToolBarArea)
+        toolbar(tr("Desenhar"), "tb_draw", draw, Qt.ToolBarArea.LeftToolBarArea)
+        toolbar(tr("Modificar"), "tb_modify", modify, Qt.ToolBarArea.LeftToolBarArea)
+        toolbar(tr("Paisagismo"), "tb_landscape", landscape, Qt.ToolBarArea.LeftToolBarArea)
 
     def _build_statusbar(self):
         sb = self.statusBar()
         self.coord_label = QLabel()
         self.coord_label.setMinimumWidth(240)
         sb.addPermanentWidget(self.coord_label)
-        for text, action in (("OBJETO", self.act_snap_obj), ("GRADE", self.act_snap_grid), ("ORTO", self.act_ortho2d)):
+        for text, action in ((tr("OBJETO"), self.act_snap_obj), (tr("GRADE"), self.act_snap_grid),
+                             (tr("ORTO"), self.act_ortho2d)):
             b = QToolButton()
             b.setDefaultAction(action)
             b.setText(text)
@@ -390,18 +404,18 @@ class MainWindow(QMainWindow):
             for alias in aliases:
                 self.aliases[alias] = lambda m=mode: self._species_tool_from_catalog(m)
         extra = {
-            ("CATALOGO",): self.edit_catalog,
-            ("FOLHAS", "LAYOUT"): lambda: self.tabs.setCurrentIndex(1),
+            ("CATALOGO", "CATALOG"): self.edit_catalog,
+            ("FOLHAS", "LAYOUT", "SHEETS"): lambda: self.tabs.setCurrentIndex(1),
             ("MODELO", "MODEL"): lambda: self.tabs.setCurrentIndex(0),
             ("PDF",): lambda: self.composer.export_pdf(all_sheets=True),
-            ("PROJETO",): self.edit_project,
-            ("QUANT", "QTD"): self.show_schedule,
+            ("PROJETO", "PROJECT"): self.edit_project,
+            ("QUANT", "QTD", "SCHEDULE"): self.show_schedule,
             ("Z", "ZE", "ZOOM"): self.zoom_extents,
-            ("U", "DESFAZER"): self.doc.undo_stack.undo,
+            ("U", "DESFAZER", "UNDO"): self.doc.undo_stack.undo,
             ("REFAZER", "REDO"): self.doc.undo_stack.redo,
-            ("IMPORTAR", "DXFIN"): self.import_cad,
-            ("EXPORTAR", "DXFOUT"): self.export_cad,
-            ("AJUDA", "?"): self.show_commands_help,
+            ("IMPORTAR", "DXFIN", "IMPORT"): self.import_cad,
+            ("EXPORTAR", "DXFOUT", "EXPORT"): self.export_cad,
+            ("AJUDA", "?", "HELP"): self.show_commands_help,
         }
         for keys, fn in extra.items():
             for k in keys:
@@ -437,11 +451,11 @@ class MainWindow(QMainWindow):
         try:
             handled = v.submit_input(t)
         except ValueError as exc:
-            self.cmdline.log(f"Entrada inválida: {exc}", "error")
+            self.cmdline.log(tr("Entrada inválida: {exc}").format(exc=exc), "error")
             v.setFocus()
             return
         if not handled and not self.run_command(t):
-            self.cmdline.log(f"Comando desconhecido: {t}  (digite ? para ver a lista)", "error")
+            self.cmdline.log(tr("Comando desconhecido: {t}  (digite ? para ver a lista)").format(t=t), "error")
         v.setFocus()
 
     def _on_cmd_cancel(self):
@@ -449,15 +463,16 @@ class MainWindow(QMainWindow):
         self.view2d.setFocus()
 
     def show_commands_help(self):
-        lines = [f"{c.label}: {', '.join(c.aliases)}" for c in TOOL_COMMANDS]
+        lines = [f"{c.label}: {', '.join((*c.aliases, c.name.upper()))}" for c in TOOL_COMMANDS]
         lines += [f"{label}: {', '.join(aliases)}" for label, aliases, _c in SPECIES_TOOLS.values()]
-        lines += ["Zoom extensão: Z, ZE", "Desfazer: U", "Importar DXF: IMPORTAR", "Exportar DXF: EXPORTAR",
-                  "Quantitativos: QUANT", "Catálogo: CATALOGO", "Folhas/Modelo: FOLHAS, MODELO",
-                  "PDF das folhas: PDF", "Dados do projeto: PROJETO"]
+        lines += [tr("Zoom extensão: Z, ZE"), tr("Desfazer: U"), tr("Importar DXF: IMPORTAR"),
+                  tr("Exportar DXF: EXPORTAR"),
+                  tr("Quantitativos: QUANT"), tr("Catálogo: CATALOGO"), tr("Folhas/Modelo: FOLHAS, MODELO"),
+                  tr("PDF das folhas: PDF"), tr("Dados do projeto: PROJETO")]
         for line in lines:
             self.cmdline.log(line)
-        self.cmdline.log("Coordenadas: x,y · @dx,dy · @dist<ângulo · número = distância na direção do cursor "
-                         "· use ; como separador para decimais com vírgula (2,5;3)")
+        self.cmdline.log(tr("Coordenadas: x,y · @dx,dy · @dist<ângulo · número = distância na direção do cursor "
+                            "· use ; como separador para decimais com vírgula (2,5;3)"))
 
     def start_species_tool(self, species_id: str, mode: str = "plant"):
         self.view2d.set_tool(SPECIES_TOOLS[mode][2](self.view2d, species_id))
@@ -469,7 +484,7 @@ class MainWindow(QMainWindow):
             self.start_species_tool(sid, mode)
         else:
             self.tool_actions[self.view2d.tool.name].setChecked(True)
-            self.cmdline.log("Escolha uma espécie no Gerenciador de Objetos.", "error")
+            self.cmdline.log(tr("Escolha uma espécie no Gerenciador de Objetos."), "error")
             self.catalog_dock.show()
             self.catalog_dock.raise_()
 
@@ -493,7 +508,7 @@ class MainWindow(QMainWindow):
 
     def export_schedule(self):
         base = os.path.splitext(self.doc.file_path)[0] if self.doc.file_path else os.path.join(self._last_dir(), "projeto")
-        path, _ = QFileDialog.getSaveFileName(self, "Exportar quantitativos", base + " - quantitativos.csv",
+        path, _ = QFileDialog.getSaveFileName(self, tr("Exportar quantitativos"), base + tr(" - quantitativos.csv"),
                                               "CSV (*.csv)")
         if not path:
             return
@@ -502,9 +517,10 @@ class MainWindow(QMainWindow):
             with open(path, "w", encoding="utf-8-sig", newline="") as f:  # BOM: o Excel reconhece UTF-8
                 f.write(csv)
         except OSError as exc:
-            QMessageBox.critical(self, "Exportar quantitativos", f"Não foi possível salvar {path}:\n{exc}")
+            QMessageBox.critical(self, tr("Exportar quantitativos"),
+                                 tr("Não foi possível salvar {path}:\n{exc}").format(path=path, exc=exc))
             return
-        self.cmdline.log(f"Quantitativos exportados para {path}.", "result")
+        self.cmdline.log(tr("Quantitativos exportados para {path}.").format(path=path), "result")
 
     def select_species(self, sid: str):
         v = self.view2d
@@ -516,12 +532,13 @@ class MainWindow(QMainWindow):
                 it.setSelected(True)
                 n += 1
         sp = self.catalog.get(sid)
-        self.cmdline.log(f"{n} objeto(s) de {sp.nome_popular if sp else sid} selecionado(s).", "result")
+        self.cmdline.log(tr("{n} objeto(s) de {name} selecionado(s).").format(n=n, name=sp.nome_popular if sp else sid),
+                         "result")
 
     def delete_selection(self):
         ids = self.view2d.selected_ids()
         if ids:
-            self.doc.undo_stack.push(RemoveEntities(self.doc, ids, f"Excluir {len(ids)} objeto(s)"))
+            self.doc.undo_stack.push(RemoveEntities(self.doc, ids, tr("Excluir {n} objeto(s)").format(n=len(ids))))
 
     # --- estado da interface ----------------------------------------------
 
@@ -532,8 +549,8 @@ class MainWindow(QMainWindow):
         self.layer_combo.setCurrentIndex(list(self.doc.layers).index(self.doc.current_layer))
 
     def _update_title(self):
-        name = os.path.basename(self.doc.file_path) if self.doc.file_path else "Sem título"
-        self.setWindowTitle(f"{name}[*] — LeafDraw")
+        name = os.path.basename(self.doc.file_path) if self.doc.file_path else tr("Sem título")
+        self.setWindowTitle(tr("{name}[*] — LeafDraw").format(name=name))
         self.setWindowModified(self.doc.is_modified())
 
     def _on_tool_changed(self, name):
@@ -562,7 +579,7 @@ class MainWindow(QMainWindow):
         ents = [self.doc.entities[i] for i in self.view2d.selected_ids() if i in self.doc.entities]
         if ents:
             self.doc.undo_stack.push(ReplaceEntities(self.doc, [e.transformed(t) for e in ents],
-                                                     f"{text}: {len(ents)} objeto(s)"))
+                                                     tr("{text}: {n} objeto(s)").format(text=text, n=len(ents))))
 
     def set_layout(self, name):
         self.tabs.setCurrentIndex(0)
@@ -587,7 +604,7 @@ class MainWindow(QMainWindow):
 
     def print_sheets(self):
         if not self.doc.sheets:
-            QMessageBox.information(self, "Imprimir", "Crie uma folha na aba Folhas primeiro.")
+            QMessageBox.information(self, tr("Imprimir"), tr("Crie uma folha na aba Folhas primeiro."))
             self.tabs.setCurrentIndex(1)
             return
         self.composer.print_sheets()
@@ -601,8 +618,8 @@ class MainWindow(QMainWindow):
     def import_cad(self, path: str | None = None):
         if not path:
             path, _ = QFileDialog.getOpenFileName(
-                self, "Importar desenho", self._last_dir(),
-                "Desenhos CAD (*.dxf *.dwg);;DXF (*.dxf);;DWG (*.dwg)")
+                self, tr("Importar desenho"), self._last_dir(),
+                tr("Desenhos CAD (*.dxf *.dwg);;DXF (*.dxf);;DWG (*.dwg)"))
             if not path:
                 return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -612,11 +629,12 @@ class MainWindow(QMainWindow):
                                  existing_layers=self.doc.layers)
         except Exception as exc:
             QApplication.restoreOverrideCursor()
-            QMessageBox.critical(self, "Importar desenho", f"Não foi possível ler {path}:\n{exc}")
+            QMessageBox.critical(self, tr("Importar desenho"),
+                                 tr("Não foi possível ler {path}:\n{exc}").format(path=path, exc=exc))
             return
         QApplication.restoreOverrideCursor()
         if not imp.entities:
-            QMessageBox.information(self, "Importar desenho", "O arquivo não contém objetos suportados.")
+            QMessageBox.information(self, tr("Importar desenho"), tr("O arquivo não contém objetos suportados."))
             return
         dlg = DxfImportDialog(path, imp, self)
         if not dlg.exec():
@@ -629,17 +647,18 @@ class MainWindow(QMainWindow):
         try:
             self.doc.add_layers(imp.layers)
             name = os.path.basename(path)
-            self.doc.undo_stack.push(AddEntities(self.doc, ents, f"Importar {name}"))
+            self.doc.undo_stack.push(AddEntities(self.doc, ents, tr("Importar {name}").format(name=name)))
         finally:
             QApplication.restoreOverrideCursor()
         QSettings().setValue("last_dir", os.path.dirname(path))
-        self.cmdline.log(f"Importados {len(ents)} objetos e {len(imp.layers)} camadas de {name}.", "result")
+        self.cmdline.log(tr("Importados {n} objetos e {layers} camadas de {name}.")
+                         .format(n=len(ents), layers=len(imp.layers), name=name), "result")
         self.zoom_extents()
 
     def export_cad(self):
         filters = "DXF (*.dxf)" + (";;DWG (*.dwg)" if dwg_supported() else "")
         base = os.path.splitext(self.doc.file_path)[0] if self.doc.file_path else os.path.join(self._last_dir(), "desenho")
-        path, _ = QFileDialog.getSaveFileName(self, "Exportar desenho", base + ".dxf", filters)
+        path, _ = QFileDialog.getSaveFileName(self, tr("Exportar desenho"), base + ".dxf", filters)
         if not path:
             return
         if not os.path.splitext(path)[1]:
@@ -647,9 +666,10 @@ class MainWindow(QMainWindow):
         try:
             export_dxf(self.doc, path, self.catalog)
         except Exception as exc:
-            QMessageBox.critical(self, "Exportar desenho", f"Não foi possível exportar {path}:\n{exc}")
+            QMessageBox.critical(self, tr("Exportar desenho"),
+                                 tr("Não foi possível exportar {path}:\n{exc}").format(path=path, exc=exc))
             return
-        self.cmdline.log(f"Exportado para {path}.", "result")
+        self.cmdline.log(tr("Exportado para {path}.").format(path=path), "result")
 
     # --- arquivos ---------------------------------------------------------
 
@@ -657,7 +677,7 @@ class MainWindow(QMainWindow):
         if not self.doc.is_modified():
             return True
         r = QMessageBox.question(
-            self, "LeafDraw", "O projeto tem alterações não salvas. Deseja salvar?",
+            self, "LeafDraw", tr("O projeto tem alterações não salvas. Deseja salvar?"),
             QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel)
         if r == QMessageBox.StandardButton.Save:
             return self.file_save()
@@ -672,7 +692,7 @@ class MainWindow(QMainWindow):
         if not self.maybe_save():
             return
         if not path:
-            path, _ = QFileDialog.getOpenFileName(self, "Abrir projeto", self._last_dir(), FILE_FILTER)
+            path, _ = QFileDialog.getOpenFileName(self, tr("Abrir projeto"), self._last_dir(), FILE_FILTER)
             if not path:
                 return
         self.open_path(path)
@@ -684,12 +704,14 @@ class MainWindow(QMainWindow):
         try:
             added = load_document(self.doc, path, self.catalog)
         except Exception as exc:  # arquivo corrompido, versão incompatível…
-            QMessageBox.critical(self, "Abrir projeto", f"Não foi possível abrir {path}:\n{exc}")
+            QMessageBox.critical(self, tr("Abrir projeto"),
+                                 tr("Não foi possível abrir {path}:\n{exc}").format(path=path, exc=exc))
             return
         if added:
             self.catalog_panel.populate()
             names = ", ".join(sp.nome_popular for sp in added)
-            self.cmdline.log(f"Espécies trazidas pelo projeto (não estão no seu catálogo): {names}.", "result")
+            self.cmdline.log(tr("Espécies trazidas pelo projeto (não estão no seu catálogo): {names}.")
+                             .format(names=names), "result")
         QSettings().setValue("last_dir", os.path.dirname(path))
         self.zoom_extents()
         self._update_title()
@@ -700,7 +722,7 @@ class MainWindow(QMainWindow):
         return self._save_to(self.doc.file_path)
 
     def file_save_as(self) -> bool:
-        path, _ = QFileDialog.getSaveFileName(self, "Salvar projeto", self._last_dir(), FILE_FILTER)
+        path, _ = QFileDialog.getSaveFileName(self, tr("Salvar projeto"), self._last_dir(), FILE_FILTER)
         if not path:
             return False
         if not path.lower().endswith(EXTENSION):
@@ -711,15 +733,21 @@ class MainWindow(QMainWindow):
         try:
             save_document(self.doc, path, self.catalog)
         except OSError as exc:
-            QMessageBox.critical(self, "Salvar projeto", f"Não foi possível salvar {path}:\n{exc}")
+            QMessageBox.critical(self, tr("Salvar projeto"),
+                                 tr("Não foi possível salvar {path}:\n{exc}").format(path=path, exc=exc))
             return False
         QSettings().setValue("last_dir", os.path.dirname(path))
         self._update_title()
-        self.statusBar().showMessage(f"Salvo em {path}", 4000)
+        self.statusBar().showMessage(tr("Salvo em {path}").format(path=path), 4000)
         return True
 
     def _last_dir(self) -> str:
         return QSettings().value("last_dir", os.path.expanduser("~"))
+
+    def set_ui_language(self, code: str):
+        """Grava o idioma; vale na próxima execução (parte dos textos é montada ao importar os módulos)."""
+        save_language(code)
+        QMessageBox.information(self, tr("Idioma"), tr("O idioma muda na próxima vez que o LeafDraw for iniciado."))
 
     def about(self):
         AboutDialog(self, self.view3d.gl_info).exec()

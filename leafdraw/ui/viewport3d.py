@@ -18,6 +18,7 @@ from PySide6.QtOpenGLWidgets import QOpenGLWidget
 from leafdraw.core.entities import Contour, ElevationView, SpotHeight, union_bounds
 from leafdraw.core.geom import Affine
 from leafdraw.core.terrain import Terrain
+from leafdraw.i18n import tr
 from leafdraw.ui import glmath
 from leafdraw.ui.gizmo3d import gizmo_triangles, hit_test, point_in_polygon
 from leafdraw.ui.plants3d import MODEL_PREFIX
@@ -496,7 +497,7 @@ class Viewport3D(QOpenGLWidget):
         new = arr.model_errors - self._reported_errors
         if new:
             self._reported_errors |= new
-            self.modelError.emit("Modelo 3D: " + "; ".join(sorted(new)))
+            self.modelError.emit(tr("Modelo 3D: ") + "; ".join(sorted(new)))
         return {
             "surfaces": [x for x in (self._vao_surface(arr.surfaces),) if x],
             "shadows": [x for x in (self._vao_lines(arr.shadows, moderngl.TRIANGLES),) if x],
@@ -835,7 +836,7 @@ class Viewport3D(QOpenGLWidget):
             self._dyn_dirty = True
             self.update()
             if t is not None and (abs(t.e) > 1e-9 or abs(t.f) > 1e-9 or abs(t.b) > 1e-12):
-                self.transformRequested.emit(t, "Rotacionar (3D)" if g["handle"] == "rot" else "Mover (3D)")
+                self.transformRequested.emit(t, tr("Rotacionar (3D)") if g["handle"] == "rot" else tr("Mover (3D)"))
             return
         moved = self._press is not None and (e.position() - self._press).manhattanLength() > CLICK_PX
         if e.button() == Qt.MouseButton.LeftButton and not moved:

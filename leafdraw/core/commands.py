@@ -4,10 +4,11 @@ from __future__ import annotations
 from PySide6.QtGui import QUndoCommand
 
 from leafdraw.core.entities import Entity
+from leafdraw.i18n import tr
 
 
 class AddEntities(QUndoCommand):
-    def __init__(self, doc, entities: list[Entity], text: str = "Adicionar"):
+    def __init__(self, doc, entities: list[Entity], text: str = tr("Adicionar")):
         super().__init__(text)
         self.doc = doc
         self.entities = list(entities)
@@ -22,7 +23,7 @@ class AddEntities(QUndoCommand):
 
 
 class RemoveEntities(QUndoCommand):
-    def __init__(self, doc, ids: list[str], text: str = "Excluir"):
+    def __init__(self, doc, ids: list[str], text: str = tr("Excluir")):
         super().__init__(text)
         self.doc = doc
         self.entities = [doc.entities[i] for i in ids]
@@ -39,7 +40,7 @@ class RemoveEntities(QUndoCommand):
 class ReplaceEntities(QUndoCommand):
     """Troca entidades por novas versões (mesmo id): mover, editar propriedades…"""
 
-    def __init__(self, doc, new_entities: list[Entity], text: str = "Modificar"):
+    def __init__(self, doc, new_entities: list[Entity], text: str = tr("Modificar")):
         super().__init__(text)
         self.doc = doc
         self.new = list(new_entities)
@@ -57,7 +58,7 @@ class ReplaceEntities(QUndoCommand):
 class ReplaceSheets(QUndoCommand):
     """Troca a lista de folhas inteira (folhas são pequenas; simplifica o undo)."""
 
-    def __init__(self, doc, new_sheets, text: str = "Editar folha"):
+    def __init__(self, doc, new_sheets, text: str = tr("Editar folha")):
         super().__init__(text)
         self.doc = doc
         self.old = list(doc.sheets)
