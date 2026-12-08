@@ -59,11 +59,17 @@ def language() -> str:
     return _language
 
 
-def tr(text: str) -> str:
-    """Texto da interface no idioma atual (``text`` é o original em português)."""
+def tr(text: str, context: str = "") -> str:
+    """Texto da interface no idioma atual (``text`` é o original em português).
+
+    ``context`` separa o mesmo texto com sentidos diferentes (``"Planta"`` = planta baixa ou planta/vegetal):
+    na tabela de tradução a chave com contexto é ``"contexto|texto"`` e, se não existir, vale a chave sem contexto.
+    """
     if not _table or not text:
         return text
-    out = _table.get(text)
+    out = _table.get(f"{context}|{text}") if context else None
+    if out is None:
+        out = _table.get(text)
     if out is None:
         _missing.add(text)
         return text

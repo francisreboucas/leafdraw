@@ -191,8 +191,8 @@ class PropertiesPanel(QWidget):
                 add(tr("Plantas na vista"), QLabel(str(len(data.plants))))
         elif isinstance(e, SpotHeight):
             z = _spin(e.elevation, -12000, 12000)
-            z.valueChanged.connect(lambda v: self._push([replace(e, elevation=v)], tr("Cota")))
-            add(tr("Cota"), z)
+            z.valueChanged.connect(lambda v: self._push([replace(e, elevation=v)], tr("Cota", "nível")))
+            add(tr("Cota", "nível"), z)
             th = _spin(e.text_height, maximum=50)
             th.valueChanged.connect(lambda v: self._push([replace(e, text_height=v)], tr("Altura do texto")))
             add(tr("Altura do texto"), th)
@@ -200,7 +200,7 @@ class PropertiesPanel(QWidget):
             if isinstance(e, Contour):
                 z = _spin(e.elevation, -12000, 12000)
                 z.valueChanged.connect(lambda v: self._push([replace(e, elevation=v)], tr("Cota da curva")))
-                add(tr("Cota"), z)
+                add(tr("Cota", "nível"), z)
             add(tr("Vértices"), QLabel(str(len(e.vertices))))
             closed = QCheckBox()
             closed.setChecked(e.closed)

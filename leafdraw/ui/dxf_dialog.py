@@ -39,7 +39,7 @@ class DxfImportDialog(QDialog):
         form.addRow(tr("Conteúdo:"), info)
         form.addRow(tr("Camadas novas:"), QLabel(str(len(imp.layers))))
         if imp.skipped:
-            sk = QLabel(", ".join(f"{n}× {t}" for t, n in imp.skipped.most_common()))
+            sk = QLabel(", ".join(f"{n}× {tr(t)}" for t, n in imp.skipped.most_common()))
             sk.setWordWrap(True)
             sk.setStyleSheet("color: #e0b050;")
             form.addRow(tr("Ignorados:"), sk)

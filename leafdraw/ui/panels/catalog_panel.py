@@ -68,7 +68,7 @@ class CatalogPanel(QWidget):
         vrow = QHBoxLayout(self.versions)
         vrow.setContentsMargins(0, 0, 0, 0)
         self.plan_preview, self.elev_preview = QLabel(), QLabel()
-        for title, lab in ((tr("Planta"), self.plan_preview), (tr("Vista"), self.elev_preview)):
+        for title, lab in ((tr("Planta", "desenho"), self.plan_preview), (tr("Vista"), self.elev_preview)):
             box = QVBoxLayout()
             lab.setFixedSize(PREVIEW, PREVIEW)
             lab.setAlignment(Qt.AlignmentFlag.AlignCenter)

@@ -265,7 +265,7 @@ class CatalogDialog(QDialog):
 
     def _import_block(self, kind: str):
         filt = tr("Desenhos CAD (*.dxf *.dwg)") if dwg_supported() else "DXF (*.dxf)"
-        path, _ = QFileDialog.getOpenFileName(self, tr("Bloco da versão {version}").format(version=tr(kind.capitalize())), "", filt)
+        path, _ = QFileDialog.getOpenFileName(self, tr("Bloco da versão {version}").format(version=tr(kind.capitalize(), "desenho")), "", filt)
         if not path:
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -278,7 +278,7 @@ class CatalogDialog(QDialog):
         finally:
             QApplication.restoreOverrideCursor()
         choice, ok = QInputDialog.getItem(self, tr("Importar bloco"),
-                                          tr("Bloco para a versão {version}:").format(version=tr(kind.capitalize())),
+                                          tr("Bloco para a versão {version}:").format(version=tr(kind.capitalize(), "desenho")),
                                           blocks + [WHOLE_DRAWING], 0, False)
         if not ok:
             return
