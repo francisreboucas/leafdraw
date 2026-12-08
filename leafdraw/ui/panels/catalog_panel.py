@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QHBoxLayout, QHeaderView, QLab
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from leafdraw.core.catalog import ORIGENS
+from leafdraw.i18n import tr
 from leafdraw.ui.symbols import elevation_pixmap, plan_pixmap, sp_icon
 from leafdraw.ui.viewport2d import SPECIES_MIME
 
@@ -42,12 +43,12 @@ class CatalogPanel(QWidget):
         self.catalog = catalog
 
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Buscar espécie…")
+        self.search.setPlaceholderText(tr("Buscar espécie…"))
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self._filter)
 
         self.tree = SpeciesTree()
-        self.tree.setHeaderLabels(["Espécie", "Altura", "Copa"])
+        self.tree.setHeaderLabels([tr("Espécie"), tr("Altura"), tr("Copa")])
         self.tree.setIconSize(QSize(24, 24))
         self.tree.setDragEnabled(True)
         self.tree.setDragDropMode(QAbstractItemView.DragDropMode.DragOnly)
@@ -67,7 +68,7 @@ class CatalogPanel(QWidget):
         vrow = QHBoxLayout(self.versions)
         vrow.setContentsMargins(0, 0, 0, 0)
         self.plan_preview, self.elev_preview = QLabel(), QLabel()
-        for title, lab in (("Planta", self.plan_preview), ("Vista", self.elev_preview)):
+        for title, lab in ((tr("Planta"), self.plan_preview), (tr("Vista"), self.elev_preview)):
             box = QVBoxLayout()
             lab.setFixedSize(PREVIEW, PREVIEW)
             lab.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -83,16 +84,16 @@ class CatalogPanel(QWidget):
 
         self.mode_buttons = []
         row = QHBoxLayout()
-        for mode, text, tip in (("plant", "Isolada", "Inserir plantas isoladas (duplo clique ou arrastar)"),
-                                ("planting", "Maciço", "Plantar uma área fechada em malha [MAC]"),
-                                ("plantrow", "Em linha", "Distribuir ao longo de uma linha [LIN]")):
+        for mode, text, tip in (("plant", tr("Isolada"), tr("Inserir plantas isoladas (duplo clique ou arrastar)")),
+                                ("planting", tr("Maciço"), tr("Plantar uma área fechada em malha [MAC]")),
+                                ("plantrow", tr("Em linha"), tr("Distribuir ao longo de uma linha [LIN]"))):
             b = QPushButton(text)
             b.setToolTip(tip)
             b.setEnabled(False)
             b.clicked.connect(lambda _c=False, m=mode: self._activate(m))
             row.addWidget(b)
             self.mode_buttons.append(b)
-        edit = QPushButton("Editar catálogo…")
+        edit = QPushButton(tr("Editar catálogo…"))
         edit.clicked.connect(self.editRequested)
 
         layout = QVBoxLayout(self)
@@ -111,7 +112,7 @@ class CatalogPanel(QWidget):
         bold = QFont(self.tree.font())
         bold.setBold(True)
         for cat in self.catalog.categories():
-            group = QTreeWidgetItem([cat])
+            group = QTreeWidgetItem([tr(cat)])
             group.setFont(0, bold)
             group.setFlags(Qt.ItemFlag.ItemIsEnabled)
             self.tree.addTopLevelItem(group)
@@ -159,11 +160,12 @@ class CatalogPanel(QWidget):
         self.elev_preview.setPixmap(elevation_pixmap(sp, PREVIEW - 8, PREVIEW - 8))
         self.versions.show()
         origin = self.catalog.origin(sp.id)
-        tag = f" <span style='color:#e0b050'>[{origin}]</span>" if origin != "embutida" else ""
+        tag = f" <span style='color:#e0b050'>[{tr(origin)}]</span>" if origin != "embutida" else ""
         origem = f"{ORIGENS[sp.origem]} · " if sp.origem else ""
         self.details.setText(
             f"<b>{sp.nome_popular}</b> — <i>{sp.nome_cientifico}</i>{tag}<br>"
-            f"{origem}Altura {fmt_m(sp.altura)} · Copa {fmt_m(sp.copa)} · {sp.insolacao}<br>"
+            f"{origem}" + tr("Altura {altura} · Copa {copa}").format(altura=fmt_m(sp.altura), copa=fmt_m(sp.copa))
+            + f" · {tr(sp.insolacao)}<br>"
             f"<span style='color:#9aa5b1'>{sp.notas}</span>"
         )
 

@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QLabel, Q
                                QTabWidget, QVBoxLayout, QWidget)
 
 from leafdraw import __version__
+from leafdraw.i18n import tr
 
 REPO_URL = "https://github.com/francisreboucas/leafdraw"
 ISSUES_URL = REPO_URL + "/issues"
@@ -44,14 +45,18 @@ def _pkg_version(name: str) -> str:
 def system_info(gl_info: dict | None = None) -> str:
     gl = gl_info or {}
     lines = [
-        f"LeafDraw {__version__}{' (instalado)' if getattr(sys, 'frozen', False) else ' (código-fonte)'}",
-        f"Sistema: {platform.system()} {platform.release()} ({platform.version()}) {platform.machine()}",
+        f"LeafDraw {__version__}"
+        + (tr(" (instalado)") if getattr(sys, "frozen", False) else tr(" (código-fonte)")),
+        tr("Sistema: {system} {release} ({version}) {machine}").format(
+            system=platform.system(), release=platform.release(), version=platform.version(),
+            machine=platform.machine()),
         f"Python: {platform.python_version()}",
         f"Qt: {qVersion()} · PySide6: {PySide6.__version__}",
         f"moderngl: {_pkg_version('moderngl')} · numpy: {_pkg_version('numpy')} · "
         f"shapely: {_pkg_version('shapely')} · ezdxf: {_pkg_version('ezdxf')}",
-        f"OpenGL: {gl.get('GL_VERSION', 'não iniciado (abra a vista 3D)')}",
-        f"Placa de vídeo: {gl.get('GL_RENDERER', '?')} ({gl.get('GL_VENDOR', '?')})",
+        f"OpenGL: {gl.get('GL_VERSION') or tr('não iniciado (abra a vista 3D)')}",
+        tr("Placa de vídeo: {renderer} ({vendor})").format(renderer=gl.get("GL_RENDERER", "?"),
+                                                           vendor=gl.get("GL_VENDOR", "?")),
     ]
     return "\n".join(lines)
 
@@ -59,14 +64,14 @@ def system_info(gl_info: dict | None = None) -> str:
 class AboutDialog(QDialog):
     def __init__(self, parent=None, gl_info: dict | None = None):
         super().__init__(parent)
-        self.setWindowTitle("Sobre o LeafDraw")
+        self.setWindowTitle(tr("Sobre o LeafDraw"))
         self.setMinimumSize(560, 420)
         tabs = QTabWidget()
-        tabs.addTab(self._about_tab(), "Sobre")
-        tabs.addTab(self._system_tab(gl_info), "Sistema")
-        tabs.addTab(self._licenses_tab(), "Licenças")
+        tabs.addTab(self._about_tab(), tr("Sobre"))
+        tabs.addTab(self._system_tab(gl_info), tr("Sistema"))
+        tabs.addTab(self._licenses_tab(), tr("Licenças"))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        buttons.button(QDialogButtonBox.StandardButton.Close).setText("Fechar")
+        buttons.button(QDialogButtonBox.StandardButton.Close).setText(tr("Fechar"))
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addWidget(tabs)
@@ -86,18 +91,19 @@ class AboutDialog(QDialog):
         f.setBold(True)
         title.setFont(f)
         beta = " · <span style='color:#e0b050'>beta</span>" if any(c in __version__ for c in "ab") else ""
-        version = QLabel(f"Versão {__version__}{beta}")
+        version = QLabel(tr("Versão {version}{beta}").format(version=__version__, beta=beta))
         version.setTextFormat(Qt.TextFormat.RichText)
-        tagline = QLabel("CAD para paisagismo")
+        tagline = QLabel(tr("CAD para paisagismo"))
         tagline.setStyleSheet("color: #9aa5b1;")
 
         body = QLabel(
-            "<p>Desenho técnico 2D, catálogo de plantas, maciços e quantitativos, terreno e vista 3D, "
-            "pranchas com carimbo e exportação para PDF e DXF.</p>"
-            f"<p><a href='{REPO_URL}' style='color:#6cb0ff'>Código-fonte e novidades</a> · "
-            f"<a href='{ISSUES_URL}' style='color:#6cb0ff'>Relatar um problema ou sugerir melhorias</a></p>"
-            "<p style='color:#9aa5b1'>Software livre sob a licença GNU GPL v3. Feito com Qt for Python "
-            "(PySide6, LGPLv3), moderngl, NumPy, Shapely e ezdxf.</p>")
+            tr("<p>Desenho técnico 2D, catálogo de plantas, maciços e quantitativos, terreno e vista 3D, "
+               "pranchas com carimbo e exportação para PDF e DXF.</p>")
+            + tr("<p><a href='{url}' style='color:#6cb0ff'>Código-fonte e novidades</a> · "
+                 "<a href='{issues}' style='color:#6cb0ff'>Relatar um problema ou sugerir melhorias</a></p>"
+                 ).format(url=REPO_URL, issues=ISSUES_URL)
+            + tr("<p style='color:#9aa5b1'>Software livre sob a licença GNU GPL v3. Feito com Qt for Python "
+                 "(PySide6, LGPLv3), moderngl, NumPy, Shapely e ezdxf.</p>"))
         body.setWordWrap(True)
         body.setTextFormat(Qt.TextFormat.RichText)
         body.setOpenExternalLinks(True)
@@ -122,9 +128,9 @@ class AboutDialog(QDialog):
         view = QPlainTextEdit(info)
         view.setReadOnly(True)
         view.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
-        copy = QPushButton("Copiar para a área de transferência")
+        copy = QPushButton(tr("Copiar para a área de transferência"))
         copy.clicked.connect(lambda: QGuiApplication.clipboard().setText(info))
-        hint = QLabel("Inclua estas informações ao relatar um problema.")
+        hint = QLabel(tr("Inclua estas informações ao relatar um problema."))
         hint.setStyleSheet("color: #9aa5b1;")
         layout = QVBoxLayout(w)
         layout.addWidget(view)
@@ -138,22 +144,22 @@ class AboutDialog(QDialog):
         w = QWidget()
         notices = _find("THIRD_PARTY_NOTICES.txt")
         license_file = _find("LICENSE", "LICENSE.txt")
-        text = notices.read_text(encoding="utf-8") if notices else "Avisos de terceiros não encontrados."
+        text = notices.read_text(encoding="utf-8") if notices else tr("Avisos de terceiros não encontrados.")
         view = QPlainTextEdit(text)
         view.setReadOnly(True)
         view.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         row = QHBoxLayout()
         if license_file:
-            b = QPushButton("Ver licença do LeafDraw (GPL v3)")
+            b = QPushButton(tr("Ver licença do LeafDraw (GPL v3)"))
             b.clicked.connect(lambda: view.setPlainText(license_file.read_text(encoding="utf-8")))
             row.addWidget(b)
         if notices:
-            b = QPushButton("Avisos de terceiros")
+            b = QPushButton(tr("Avisos de terceiros"))
             b.clicked.connect(lambda: view.setPlainText(text))
             row.addWidget(b)
         folder = _find("licenses")
         if folder:
-            b = QPushButton("Abrir pasta de licenças")
+            b = QPushButton(tr("Abrir pasta de licenças"))
             b.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder))))
             row.addWidget(b)
         row.addStretch()
