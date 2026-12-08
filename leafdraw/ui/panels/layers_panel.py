@@ -116,7 +116,8 @@ class LayersPanel(QWidget):
             cur = self.doc.layers[lid].lineweight
             items = [f"{w:.2f} mm".replace(".", ",") for w in LINEWEIGHTS]
             idx = min(range(len(LINEWEIGHTS)), key=lambda i: abs(LINEWEIGHTS[i] - cur))
-            choice, ok = QInputDialog.getItem(self, tr("Espessura da camada"), tr("Espessura na impressão:"), items, idx, False)
+            choice, ok = QInputDialog.getItem(self, tr("Espessura da camada"), tr("Espessura na impressão:"), items,
+                                              idx, False)
             if ok:
                 self.doc.update_layer(lid, lineweight=LINEWEIGHTS[items.index(choice)])
         elif col == COL_NAME and lid != "0":

@@ -621,8 +621,9 @@ class HatchTool(DrawTool):
 
     def hint(self):
         opts = " ".join(f"{k}={HATCH_PATTERNS[v]}" for k, v in HATCH_KEYS.items())
-        return tr("Hachura ({pattern}, módulo {scale} m): clique dentro de uma área fechada [{opts}; número = módulo]"
-                  ).format(pattern=HATCH_PATTERNS[HatchTool.pattern], scale=fmt(HatchTool.scale), opts=opts)
+        return tr("Hachura ({pattern}, módulo {scale} m): clique dentro de uma área fechada "
+                  "[{opts}; número = módulo]").format(pattern=HATCH_PATTERNS[HatchTool.pattern],
+                                                      scale=fmt(HatchTool.scale), opts=opts)
 
     def expects(self):
         return "point_value"
@@ -869,7 +870,8 @@ class RotateTool(TransformTool):
     label = tr("Rotacionar")
 
     def step_hint(self):
-        return tr("Rotacionar: ponto base") if not self.points else tr("Rotacionar: ângulo (digite em graus ou clique)")
+        return (tr("Rotacionar: ponto base") if not self.points
+                else tr("Rotacionar: ângulo (digite em graus ou clique)"))
 
     def step_expects(self):
         return "point_value" if self.points else "point"
@@ -892,7 +894,8 @@ class ScaleTool(TransformTool):
     label = tr("Escalar")
 
     def step_hint(self):
-        return tr("Escalar: ponto base") if not self.points else tr("Escalar: fator (digite ou clique; distância = fator)")
+        return (tr("Escalar: ponto base") if not self.points
+                else tr("Escalar: fator (digite ou clique; distância = fator)"))
 
     def step_expects(self):
         return "point_value" if self.points else "point"
@@ -1391,7 +1394,8 @@ class ElevationTool(DrawTool):
             return tr("Vista: segundo ponto da linha de corte")
         if n == 2:
             d = tr("sem limite") if ElevationTool.depth <= 0 else f"{fmt(ElevationTool.depth)} m"
-            return tr("Vista: clique do lado para onde a vista olha [profundidade {d}; número = profundidade, 0 = sem limite]").format(d=d)
+            return tr("Vista: clique do lado para onde a vista olha "
+                      "[profundidade {d}; número = profundidade, 0 = sem limite]").format(d=d)
         return tr("Vista: clique onde colocar o desenho (canto inferior esquerdo)")
 
     def expects(self):

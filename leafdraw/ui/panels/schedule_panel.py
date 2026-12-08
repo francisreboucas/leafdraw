@@ -10,7 +10,8 @@ from leafdraw.core.schedule import area_schedule, plant_schedule
 from leafdraw.i18n import tr
 
 ROLE_ID = Qt.ItemDataRole.UserRole
-COLUMNS = [tr("Espécie"), tr("Nome científico"), tr("Origem"), tr("Isoladas"), tr("Maciço"), tr("Área (m²)"), tr("Total")]
+COLUMNS = [tr("Espécie"), tr("Nome científico"), tr("Origem"), tr("Isoladas"), tr("Maciço"), tr("Área (m²)"),
+           tr("Total")]
 
 
 def _n(v: float) -> str:
@@ -98,7 +99,8 @@ class SchedulePanel(QWidget):
             head.setFlags(Qt.ItemFlag.ItemIsEnabled)
             self.tree.addTopLevelItem(head)
             for a in areas:
-                it = QTreeWidgetItem([a.label, tr("{count} hachura(s)").format(count=a.count), "", "", "", _n(a.area), ""])
+                it = QTreeWidgetItem([a.label, tr("{count} hachura(s)").format(count=a.count), "", "", "", _n(a.area),
+                                      ""])
                 it.setTextAlignment(5, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
                 self.tree.addTopLevelItem(it)
         total = sum(r.total for r in plants)

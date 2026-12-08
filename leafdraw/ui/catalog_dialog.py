@@ -94,7 +94,7 @@ class CatalogDialog(QDialog):
         self.f_modelo.setPlaceholderText(tr("Automático (forma do símbolo)"))
         self.f_modelo.setClearButtonEnabled(True)
         self.f_modelo.setToolTip(tr("Modelo glTF 2.0 (.glb) usado na vista 3D. É ajustado à copa e à altura "
-                                 "da espécie; a base do modelo fica no chão."))
+                                    "da espécie; a base do modelo fica no chão."))
         self.f_modelo.textChanged.connect(self._update_model_status)
         self.model_status = QLabel()
         self.model_status.setStyleSheet("color: #9aa5b1;")
@@ -143,7 +143,7 @@ class CatalogDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.addWidget(split)
         layout.addWidget(QLabel(tr("Espécies novas ou editadas ficam no seu catálogo e valem para todos os projetos. "
-                                "O catálogo que acompanha o LeafDraw não é alterado.")))
+                                   "O catálogo que acompanha o LeafDraw não é alterado.")))
         layout.addWidget(buttons)
         self._populate(select)
 
@@ -265,7 +265,9 @@ class CatalogDialog(QDialog):
 
     def _import_block(self, kind: str):
         filt = tr("Desenhos CAD (*.dxf *.dwg)") if dwg_supported() else "DXF (*.dxf)"
-        path, _ = QFileDialog.getOpenFileName(self, tr("Bloco da versão {version}").format(version=tr(kind.capitalize(), "desenho")), "", filt)
+        path, _ = QFileDialog.getOpenFileName(self,
+                                              tr("Bloco da versão {version}")
+                                              .format(version=tr(kind.capitalize(), "desenho")), "", filt)
         if not path:
             return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -273,12 +275,14 @@ class CatalogDialog(QDialog):
             drawing = read_drawing(path)
             blocks = list_blocks(drawing)
         except Exception as exc:
-            QMessageBox.warning(self, tr("Importar bloco"), tr("Não foi possível ler o arquivo:\n{exc}").format(exc=exc))
+            QMessageBox.warning(self, tr("Importar bloco"),
+                                tr("Não foi possível ler o arquivo:\n{exc}").format(exc=exc))
             return
         finally:
             QApplication.restoreOverrideCursor()
         choice, ok = QInputDialog.getItem(self, tr("Importar bloco"),
-                                          tr("Bloco para a versão {version}:").format(version=tr(kind.capitalize(), "desenho")),
+                                          tr("Bloco para a versão {version}:")
+                                          .format(version=tr(kind.capitalize(), "desenho")),
                                           blocks + [WHOLE_DRAWING], 0, False)
         if not ok:
             return
@@ -313,7 +317,8 @@ class CatalogDialog(QDialog):
             return
         w, d, h = model.size
         textured = any(p.material.image for p in model.primitives)
-        self.model_status.setText(tr("{triangles:,} triângulos · {w:.2f} × {d:.2f} × {h:.2f} (original)").format(triangles=model.triangles, w=w, d=d, h=h)
+        self.model_status.setText(tr("{triangles:,} triângulos · {w:.2f} × {d:.2f} × {h:.2f} (original)")
+                                  .format(triangles=model.triangles, w=w, d=d, h=h)
                                   .replace(",", ".") + (tr(" · com textura") if textured else ""))
 
     def _pick_color(self):
@@ -361,7 +366,8 @@ class CatalogDialog(QDialog):
         if self._current is None:
             return
         src = self.catalog.get(self._current)
-        sp = replace(src, id=self.catalog.new_id(src.nome_cientifico), nome_popular=tr("{nome_popular} (cópia)").format(nome_popular=src.nome_popular))
+        sp = replace(src, id=self.catalog.new_id(src.nome_cientifico),
+                     nome_popular=tr("{nome_popular} (cópia)").format(nome_popular=src.nome_popular))
         self.catalog.upsert(sp)
         self.changed = True
         self._populate(sp.id)
@@ -371,8 +377,10 @@ class CatalogDialog(QDialog):
             return
         sp = self.catalog.get(self._current)
         edited = self.catalog.origin(sp.id) == "editada"
-        q = (tr("Restaurar {nome_popular} para a versão original do catálogo?").format(nome_popular=sp.nome_popular) if edited
-             else tr("Excluir {nome_popular} do seu catálogo? Plantas já desenhadas continuam no projeto.").format(nome_popular=sp.nome_popular))
+        q = (tr("Restaurar {nome_popular} para a versão original do catálogo?")
+             .format(nome_popular=sp.nome_popular) if edited
+             else tr("Excluir {nome_popular} do seu catálogo? Plantas já desenhadas continuam no projeto.")
+                  .format(nome_popular=sp.nome_popular))
         if QMessageBox.question(self, tr("Catálogo"), q) != QMessageBox.StandardButton.Yes:
             return
         self.catalog.remove(sp.id, keep_for_project=sp.id in self.in_use)

@@ -225,7 +225,8 @@ class MainWindow(QMainWindow):
             self.tool_actions[cmd.name] = a
         for mode, (label, aliases, _cls) in SPECIES_TOOLS.items():
             a = self._action(label, None, icon_name=mode, checkable=True,
-                             tip=tr("{label} com a espécie escolhida no Gerenciador de Objetos [{join}]").format(label=label, join=', '.join(aliases)))
+                             tip=tr("{label} com a espécie escolhida no Gerenciador de Objetos [{join}]")
+                                 .format(label=label, join=', '.join(aliases)))
             a.triggered.connect(lambda _c=False, m=mode: self._species_tool_from_catalog(m))
             self.tool_group.addAction(a)
             self.tool_actions[mode] = a
@@ -237,7 +238,8 @@ class MainWindow(QMainWindow):
         self.act_zoom_ext = self._action(tr("Zoom &extensão"), self.zoom_extents, "Home", icon_name="zoom_extents")
         self.layout_group = QActionGroup(self)
         self.layout_actions = {}
-        for name, text, key in (("2d", tr("Somente 2D"), "F5"), ("3d", tr("Somente 3D"), "F6"), ("split", "2D + 3D", "F7")):
+        for name, text, key in (("2d", tr("Somente 2D"), "F5"), ("3d", tr("Somente 3D"), "F6"),
+                                ("split", "2D + 3D", "F7")):
             a = self._action(text, None, key, icon_name=f"layout_{name}", checkable=True)
             a.triggered.connect(lambda _c=False, n=name: self.set_layout(n))
             self.layout_group.addAction(a)
@@ -245,7 +247,8 @@ class MainWindow(QMainWindow):
         self.layout_actions["split"].setChecked(True)
 
         self.cam_actions = []
-        for name, text in (("top", tr("Topo")), ("front", tr("Frente")), ("right", tr("Direita")), ("persp", tr("Perspectiva"))):
+        for name, text in (("top", tr("Topo")), ("front", tr("Frente")), ("right", tr("Direita")),
+                           ("persp", tr("Perspectiva"))):
             a = self._action(f"3D: {text}", lambda _c=False, n=name: self.set_camera(n), icon_name=f"cam_{name}")
             self.cam_actions.append(a)
         self.act_ortho = self._action(tr("3D: Projeção ortogonal"), self.view3d.set_ortho, checkable=True)
@@ -378,7 +381,8 @@ class MainWindow(QMainWindow):
         self.coord_label = QLabel()
         self.coord_label.setMinimumWidth(240)
         sb.addPermanentWidget(self.coord_label)
-        for text, action in ((tr("OBJETO"), self.act_snap_obj), (tr("GRADE"), self.act_snap_grid), (tr("ORTO"), self.act_ortho2d)):
+        for text, action in ((tr("OBJETO"), self.act_snap_obj), (tr("GRADE"), self.act_snap_grid),
+                             (tr("ORTO"), self.act_ortho2d)):
             b = QToolButton()
             b.setDefaultAction(action)
             b.setText(text)
@@ -461,13 +465,14 @@ class MainWindow(QMainWindow):
     def show_commands_help(self):
         lines = [f"{c.label}: {', '.join((*c.aliases, c.name.upper()))}" for c in TOOL_COMMANDS]
         lines += [f"{label}: {', '.join(aliases)}" for label, aliases, _c in SPECIES_TOOLS.values()]
-        lines += [tr("Zoom extensão: Z, ZE"), tr("Desfazer: U"), tr("Importar DXF: IMPORTAR"), tr("Exportar DXF: EXPORTAR"),
+        lines += [tr("Zoom extensão: Z, ZE"), tr("Desfazer: U"), tr("Importar DXF: IMPORTAR"),
+                  tr("Exportar DXF: EXPORTAR"),
                   tr("Quantitativos: QUANT"), tr("Catálogo: CATALOGO"), tr("Folhas/Modelo: FOLHAS, MODELO"),
                   tr("PDF das folhas: PDF"), tr("Dados do projeto: PROJETO")]
         for line in lines:
             self.cmdline.log(line)
         self.cmdline.log(tr("Coordenadas: x,y · @dx,dy · @dist<ângulo · número = distância na direção do cursor "
-                         "· use ; como separador para decimais com vírgula (2,5;3)"))
+                            "· use ; como separador para decimais com vírgula (2,5;3)"))
 
     def start_species_tool(self, species_id: str, mode: str = "plant"):
         self.view2d.set_tool(SPECIES_TOOLS[mode][2](self.view2d, species_id))
@@ -512,7 +517,8 @@ class MainWindow(QMainWindow):
             with open(path, "w", encoding="utf-8-sig", newline="") as f:  # BOM: o Excel reconhece UTF-8
                 f.write(csv)
         except OSError as exc:
-            QMessageBox.critical(self, tr("Exportar quantitativos"), tr("Não foi possível salvar {path}:\n{exc}").format(path=path, exc=exc))
+            QMessageBox.critical(self, tr("Exportar quantitativos"),
+                                 tr("Não foi possível salvar {path}:\n{exc}").format(path=path, exc=exc))
             return
         self.cmdline.log(tr("Quantitativos exportados para {path}.").format(path=path), "result")
 
@@ -526,7 +532,8 @@ class MainWindow(QMainWindow):
                 it.setSelected(True)
                 n += 1
         sp = self.catalog.get(sid)
-        self.cmdline.log(tr("{n} objeto(s) de {name} selecionado(s).").format(n=n, name=sp.nome_popular if sp else sid), "result")
+        self.cmdline.log(tr("{n} objeto(s) de {name} selecionado(s).").format(n=n, name=sp.nome_popular if sp else sid),
+                         "result")
 
     def delete_selection(self):
         ids = self.view2d.selected_ids()
@@ -622,7 +629,8 @@ class MainWindow(QMainWindow):
                                  existing_layers=self.doc.layers)
         except Exception as exc:
             QApplication.restoreOverrideCursor()
-            QMessageBox.critical(self, tr("Importar desenho"), tr("Não foi possível ler {path}:\n{exc}").format(path=path, exc=exc))
+            QMessageBox.critical(self, tr("Importar desenho"),
+                                 tr("Não foi possível ler {path}:\n{exc}").format(path=path, exc=exc))
             return
         QApplication.restoreOverrideCursor()
         if not imp.entities:
@@ -643,7 +651,8 @@ class MainWindow(QMainWindow):
         finally:
             QApplication.restoreOverrideCursor()
         QSettings().setValue("last_dir", os.path.dirname(path))
-        self.cmdline.log(tr("Importados {n} objetos e {layers} camadas de {name}.").format(n=len(ents), layers=len(imp.layers), name=name), "result")
+        self.cmdline.log(tr("Importados {n} objetos e {layers} camadas de {name}.")
+                         .format(n=len(ents), layers=len(imp.layers), name=name), "result")
         self.zoom_extents()
 
     def export_cad(self):
@@ -657,7 +666,8 @@ class MainWindow(QMainWindow):
         try:
             export_dxf(self.doc, path, self.catalog)
         except Exception as exc:
-            QMessageBox.critical(self, tr("Exportar desenho"), tr("Não foi possível exportar {path}:\n{exc}").format(path=path, exc=exc))
+            QMessageBox.critical(self, tr("Exportar desenho"),
+                                 tr("Não foi possível exportar {path}:\n{exc}").format(path=path, exc=exc))
             return
         self.cmdline.log(tr("Exportado para {path}.").format(path=path), "result")
 
@@ -694,12 +704,14 @@ class MainWindow(QMainWindow):
         try:
             added = load_document(self.doc, path, self.catalog)
         except Exception as exc:  # arquivo corrompido, versão incompatível…
-            QMessageBox.critical(self, tr("Abrir projeto"), tr("Não foi possível abrir {path}:\n{exc}").format(path=path, exc=exc))
+            QMessageBox.critical(self, tr("Abrir projeto"),
+                                 tr("Não foi possível abrir {path}:\n{exc}").format(path=path, exc=exc))
             return
         if added:
             self.catalog_panel.populate()
             names = ", ".join(sp.nome_popular for sp in added)
-            self.cmdline.log(tr("Espécies trazidas pelo projeto (não estão no seu catálogo): {names}.").format(names=names), "result")
+            self.cmdline.log(tr("Espécies trazidas pelo projeto (não estão no seu catálogo): {names}.")
+                             .format(names=names), "result")
         QSettings().setValue("last_dir", os.path.dirname(path))
         self.zoom_extents()
         self._update_title()
@@ -721,7 +733,8 @@ class MainWindow(QMainWindow):
         try:
             save_document(self.doc, path, self.catalog)
         except OSError as exc:
-            QMessageBox.critical(self, tr("Salvar projeto"), tr("Não foi possível salvar {path}:\n{exc}").format(path=path, exc=exc))
+            QMessageBox.critical(self, tr("Salvar projeto"),
+                                 tr("Não foi possível salvar {path}:\n{exc}").format(path=path, exc=exc))
             return False
         QSettings().setValue("last_dir", os.path.dirname(path))
         self._update_title()
@@ -732,7 +745,7 @@ class MainWindow(QMainWindow):
         return QSettings().value("last_dir", os.path.expanduser("~"))
 
     def set_ui_language(self, code: str):
-        """Grava o idioma; a interface muda na próxima execução (parte dos textos é montada ao importar os módulos)."""
+        """Grava o idioma; vale na próxima execução (parte dos textos é montada ao importar os módulos)."""
         save_language(code)
         QMessageBox.information(self, tr("Idioma"), tr("O idioma muda na próxima vez que o LeafDraw for iniciado."))
 

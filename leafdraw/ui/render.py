@@ -235,7 +235,8 @@ def draw_titleblock(painter: QPainter, el: TitleBlockElement, sheet: Sheet, ctx:
         [(tr("PROJETO"), info.get("projeto", ""), 4.0, 1.0)],
         [(tr("CLIENTE"), info.get("cliente", ""), 2.2, 0.5), (tr("ENDEREÇO"), info.get("endereco", ""), 2.2, 0.5)],
         [(tr("CONTEÚDO"), sheet.name, 3.2, 1.0)],
-        [(tr("RESPONSÁVEL TÉCNICO"), info.get("autor", ""), 2.2, 0.62), (tr("REGISTRO"), info.get("registro", ""), 2.2, 0.38)],
+        [(tr("RESPONSÁVEL TÉCNICO"), info.get("autor", ""), 2.2, 0.62),
+         (tr("REGISTRO"), info.get("registro", ""), 2.2, 0.38)],
         [(tr("ESCALA"), f"1:{scale}" if scale else tr("INDICADA"), 2.5, 0.25),
          (tr("DATA"), info.get("data") or date.today().strftime("%d/%m/%Y"), 2.5, 0.25),
          (tr("REVISÃO"), info.get("revisao", "") or "00", 2.5, 0.2),
@@ -250,7 +251,8 @@ def draw_titleblock(painter: QPainter, el: TitleBlockElement, sheet: Sheet, ctx:
                 painter.setPen(pen_mm(BLACK, 0.18))
                 painter.drawLine(QPointF(x, y0), QPointF(x, y1))
             draw_text(painter, x + 1.5, y0 + 2.6, label, 1.4, color=GREY)
-            draw_text(painter, x + 1.5, y1 - (y1 - y0 - vh) / 2 + 0.6, value, vh, bold=(label in (tr("PROJETO"), tr("CONTEÚDO"))),
+            draw_text(painter, x + 1.5, y1 - (y1 - y0 - vh) / 2 + 0.6, value, vh,
+                      bold=(label in (tr("PROJETO"), tr("CONTEÚDO"))),
                       max_w=cw - 3)
             x += cw
     painter.setPen(pen_mm(BLACK, 0.35))

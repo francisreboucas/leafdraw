@@ -53,7 +53,8 @@ class SceneArrays:
         # espécie embutida sem o modelo instalado: forma procedural, sem aviso
         builtin = hasattr(catalog, "origin") and catalog.origin(sp.id) == "embutida" if sp is not None else False
         if sp is not None and sp.modelo_3d and path is None and not builtin:
-            self.model_errors.add(tr("{nome_popular}: modelo 3D não encontrado ({modelo_3d})").format(nome_popular=sp.nome_popular, modelo_3d=sp.modelo_3d))
+            self.model_errors.add(tr("{nome_popular}: modelo 3D não encontrado ({modelo_3d})")
+                                  .format(nome_popular=sp.nome_popular, modelo_3d=sp.modelo_3d))
         if path is None:
             return None
         model, err = cached_model(path)

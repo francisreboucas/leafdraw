@@ -296,7 +296,8 @@ class SheetComposer(QWidget):
         self.view = PaperView()
         self.view.setScene(self.scene)
         self.toolbar = QToolBar()
-        for text, slot in ((tr("Janela 2D"), self.add_viewport), (tr("Janela 3D"), lambda: self.add_viewport(mode="3d")),
+        for text, slot in ((tr("Janela 2D"), self.add_viewport),
+                           (tr("Janela 3D"), lambda: self.add_viewport(mode="3d")),
                            (tr("Carimbo"), lambda: self.add_element(TitleBlockElement, w=180, h=56)),
                            (tr("Quadro de vegetação"), lambda: self.add_element(PlantTableElement, w=180, h=60)),
                            (tr("Texto"), lambda: self.add_element(TextElement, w=60, h=8)),
@@ -317,7 +318,7 @@ class SheetComposer(QWidget):
         cv.addWidget(self.toolbar)
         cv.addWidget(self.view)
         self.hint = QLabel(tr("Arraste para mover · alça azul redimensiona · Ctrl+arrastar/Ctrl+roda numa janela "
-                           "de vista: pan/escala · duplo clique abre a região no Modelo · Del exclui"))
+                              "de vista: pan/escala · duplo clique abre a região no Modelo · Del exclui"))
         self.hint.setStyleSheet("color: #9aa5b1; padding: 2px 6px;")
         cv.addWidget(self.hint)
 
@@ -456,7 +457,8 @@ class SheetComposer(QWidget):
             self._replace_sheet(sh, tr("Mover {n} elemento(s)").format(n=len(moved)))
 
     def new_sheet(self):
-        dlg = NewSheetDialog(self, tr("Planta de paisagismo {n:02d}").format(n=len(self.doc.sheets) + 1) if self.doc.sheets
+        dlg = NewSheetDialog(self,
+                             tr("Planta de paisagismo {n:02d}").format(n=len(self.doc.sheets) + 1) if self.doc.sheets
                              else tr("Planta de paisagismo"))
         if not dlg.exec():
             return
@@ -481,7 +483,9 @@ class SheetComposer(QWidget):
         sh = self.sheet()
         if sh is None:
             return
-        if QMessageBox.question(self, tr("Folhas"), tr("Excluir a folha \"{name}\"?").format(name=sh.name)) != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, tr("Folhas"),
+                                tr("Excluir a folha \"{name}\"?")
+                                .format(name=sh.name)) != QMessageBox.StandardButton.Yes:
             return
         self.current_id = None
         self.doc.undo_stack.push(ReplaceSheets(self.doc, [s for s in self.doc.sheets if s.id != sh.id],
@@ -681,7 +685,8 @@ class SheetComposer(QWidget):
         elif isinstance(el, TextElement):
             text = QLineEdit(el.text.replace("\n", "\\n"))
             text.setToolTip(tr("Use \\n para quebrar linha"))
-            text.editingFinished.connect(lambda: commit(replace(el, text=text.text().replace("\\n", "\n")), tr("Texto")))
+            text.editingFinished.connect(lambda: commit(replace(el, text=text.text().replace("\\n", "\n")),
+                                                        tr("Texto")))
             self.form.addRow(tr("Texto"), text)
             th = _mm_spin(el.text_height, 1, 100)
             th.valueChanged.connect(lambda v: commit(replace(el, text_height=v), tr("Altura do texto")))
