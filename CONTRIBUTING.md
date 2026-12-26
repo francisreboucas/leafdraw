@@ -37,7 +37,13 @@ cargo build --release --manifest-path tools\dwgconv\Cargo.toml   # conversor DWG
 3. Escreva o código no mesmo estilo do código ao redor e adicione ou atualize testes em `tests/`
    quando a mudança afetar o núcleo (`leafdraw/core`).
 4. Rode `python -m pytest` e confirme que todos os testes passam.
-5. Textos da interface ficam em português do Brasil.
+5. Escreva os textos da interface em português do Brasil, dentro de `tr()` (`leafdraw/i18n.py`), e
+   adicione a tradução em inglês em `leafdraw/resources/i18n/en.json`:
+   - o texto em português é a chave: `tr("Nova camada")` e `"Nova camada": "New layer"`;
+   - para valores variáveis, use `tr("Camada {n}").format(n=n)`, nunca uma f-string dentro de `tr()`;
+   - o que é gravado em arquivo continua em português; traduza só ao mostrar;
+   - `python -m pytest tests/test_i18n.py` aponta traduções que faltam, sobram ou têm `{campos}` diferentes.
+     Se o texto chega a `tr()` por uma variável, inclua-o em `DYNAMIC_KEYS` nesse teste.
 6. Escreva mensagens de commit em português, no imperativo e descrevendo o que muda
    (por exemplo, "Corrige o arredondamento das cotas de arco").
 7. Abra o pull request preenchendo o modelo e referencie a issue relacionada, se houver
