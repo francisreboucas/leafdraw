@@ -7,6 +7,8 @@ from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtGui import QFont, QFontDatabase
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QTextEdit, QVBoxLayout, QWidget
 
+from leafdraw.i18n import tr
+
 COLORS = {"info": "#c8d0d8", "cmd": "#8fb8ff", "error": "#ff7b7b", "result": "#9fe09f"}
 
 
@@ -28,7 +30,7 @@ class CommandLine(QWidget):
         self.edit = QLineEdit()
         self.edit.setFont(mono)
         self.edit.setFrame(False)
-        self.edit.setPlaceholderText("digite um comando ou coordenada (ex.: L, @3,4, 5<45)")
+        self.edit.setPlaceholderText(tr("digite um comando ou coordenada (ex.: L, @3,4, 5<45)"))
         self.edit.installEventFilter(self)
         self.edit.returnPressed.connect(self._submit)
         self._recent: list[str] = []

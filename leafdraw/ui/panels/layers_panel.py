@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QColorDialog, QHBoxLayout, QHe
 
 from leafdraw.core.layers import LINEWEIGHTS
 
+from leafdraw.i18n import tr
 from leafdraw.ui.icons import color_icon, icon
 
 COL_CUR, COL_NAME, COL_VIS, COL_LOCK, COL_COLOR, COL_LW = range(6)
@@ -20,7 +21,7 @@ class LayersPanel(QWidget):
         self._updating = False
 
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(["", "Nome", "Vis.", "Bloq.", "Cor", "Esp."])
+        self.tree.setHeaderLabels(["", tr("Nome"), tr("Vis."), tr("Bloq."), tr("Cor"), tr("Esp.")])
         self.tree.setRootIsDecorated(False)
         self.tree.setUniformRowHeights(True)
         self.tree.setEditTriggers(QAbstractItemView.EditTrigger.EditKeyPressed)
@@ -34,9 +35,9 @@ class LayersPanel(QWidget):
 
         buttons = QHBoxLayout()
         buttons.setContentsMargins(0, 0, 0, 0)
-        for name, tip, slot in (("layer_add", "Nova camada", self._add),
-                                ("layer_remove", "Excluir camada", self._remove),
-                                ("layer_current", "Tornar atual", self._make_current)):
+        for name, tip, slot in (("layer_add", tr("Nova camada"), self._add),
+                                ("layer_remove", tr("Excluir camada"), self._remove),
+                                ("layer_current", tr("Tornar atual"), self._make_current)):
             b = QToolButton()
             b.setIcon(icon(name))
             b.setIconSize(QSize(20, 20))
@@ -68,13 +69,13 @@ class LayersPanel(QWidget):
             current = layer.id == self.doc.current_layer
             it.setText(COL_CUR, "●" if current else "")
             it.setText(COL_NAME, layer.name)
-            it.setToolTip(COL_CUR, "Camada atual" if current else "Duplo clique para tornar atual")
+            it.setToolTip(COL_CUR, tr("Camada atual") if current else tr("Duplo clique para tornar atual"))
             it.setCheckState(COL_VIS, Qt.CheckState.Checked if layer.visible else Qt.CheckState.Unchecked)
             it.setCheckState(COL_LOCK, Qt.CheckState.Checked if layer.locked else Qt.CheckState.Unchecked)
             it.setIcon(COL_COLOR, color_icon(layer.color))
-            it.setToolTip(COL_COLOR, "Duplo clique para mudar a cor")
+            it.setToolTip(COL_COLOR, tr("Duplo clique para mudar a cor"))
             it.setText(COL_LW, f"{layer.lineweight:.2f}".replace(".", ","))
-            it.setToolTip(COL_LW, "Espessura na impressão (mm). Duplo clique para mudar")
+            it.setToolTip(COL_LW, tr("Espessura na impressão (mm). Duplo clique para mudar"))
             if layer.id != "0":
                 it.setFlags(it.flags() | Qt.ItemFlag.ItemIsEditable)
             if current:
@@ -98,7 +99,7 @@ class LayersPanel(QWidget):
             try:
                 self.doc.rename_layer(lid, it.text(COL_NAME))
             except ValueError as exc:
-                QMessageBox.warning(self, "Camadas", str(exc))
+                QMessageBox.warning(self, tr("Camadas"), str(exc))
                 self._schedule_rebuild()
         elif col == COL_VIS:
             self.doc.update_layer(lid, visible=it.checkState(COL_VIS) == Qt.CheckState.Checked)
@@ -108,14 +109,15 @@ class LayersPanel(QWidget):
     def _on_double_click(self, it, col):
         lid = it.data(COL_CUR, ROLE_ID)
         if col == COL_COLOR:
-            color = QColorDialog.getColor(QColor(self.doc.layers[lid].color), self, "Cor da camada")
+            color = QColorDialog.getColor(QColor(self.doc.layers[lid].color), self, tr("Cor da camada"))
             if color.isValid():
                 self.doc.update_layer(lid, color=color.name())
         elif col == COL_LW:
             cur = self.doc.layers[lid].lineweight
             items = [f"{w:.2f} mm".replace(".", ",") for w in LINEWEIGHTS]
             idx = min(range(len(LINEWEIGHTS)), key=lambda i: abs(LINEWEIGHTS[i] - cur))
-            choice, ok = QInputDialog.getItem(self, "Espessura da camada", "Espessura na impressão:", items, idx, False)
+            choice, ok = QInputDialog.getItem(self, tr("Espessura da camada"), tr("Espessura na impressão:"), items,
+                                              idx, False)
             if ok:
                 self.doc.update_layer(lid, lineweight=LINEWEIGHTS[items.index(choice)])
         elif col == COL_NAME and lid != "0":
@@ -133,7 +135,7 @@ class LayersPanel(QWidget):
             return
         ok, reason = self.doc.can_remove_layer(lid)
         if not ok:
-            QMessageBox.information(self, "Camadas", reason)
+            QMessageBox.information(self, tr("Camadas"), reason)
             return
         self.doc.remove_layer(lid)
 

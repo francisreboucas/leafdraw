@@ -13,6 +13,7 @@ from leafdraw.core.elevation import compute_elevation, marker_geometry, title_po
 from leafdraw.core.entities import (Arc, Circle, Dimension, ElevationView, Entity, Hatch, Line, Plant, PlantingArea,
                                     Polyline, SpotHeight, Text)
 from leafdraw.core.terrain import document_terrain
+from leafdraw.i18n import tr
 from leafdraw.ui import theme
 from leafdraw.ui.symbols import paint_shapes, paint_symbol, plan_args, symbol_bounds, symbol_paths
 
@@ -226,7 +227,7 @@ def paint_elevation(painter: QPainter, ev: ElevationView, data, color: QColor, l
         painter.setPen(pen(2.2))
         painter.drawPath(prof)
     tx, ty = title_position(ev, data)
-    title = text_path(f"VISTA {ev.name}", ev.text_height, (tx, ty), center=True)
+    title = text_path(tr("VISTA {name}").format(name=ev.name), ev.text_height, (tx, ty), center=True)
     painter.fillPath(title, QBrush(color))
     w = title.boundingRect().width()
     painter.setPen(pen(1.5))
@@ -444,8 +445,8 @@ class MoveGizmo(QGraphicsItem):
         painter.drawRect(QRectF(-5, -5, 10, 10))
 
 
-SNAP_LABELS = {"end": "Extremidade", "mid": "Ponto médio", "center": "Centro", "quad": "Quadrante",
-               "int": "Interseção", "perp": "Perpendicular", "near": "Próximo"}
+SNAP_LABELS = {"end": tr("Extremidade"), "mid": tr("Ponto médio"), "center": tr("Centro"), "quad": tr("Quadrante"),
+               "int": tr("Interseção"), "perp": tr("Perpendicular"), "near": tr("Próximo")}
 
 
 class SnapMarker(QGraphicsItem):

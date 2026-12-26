@@ -12,6 +12,7 @@ from PySide6.QtGui import QUndoStack
 from leafdraw.core.entities import Entity, union_bounds
 from leafdraw.core.layers import DEFAULT_LAYERS, Layer
 from leafdraw.core.sheets import Sheet
+from leafdraw.i18n import tr
 
 FORMAT_NAME = "leafdraw"
 FORMAT_VERSION = 2
@@ -86,7 +87,7 @@ class Document(QObject):
 
     def add_entity(self, e: Entity):
         if e.id in self.entities:
-            raise ValueError(f"entidade duplicada: {e.id}")
+            raise ValueError(tr("entidade duplicada: {id}").format(id=e.id))
         self.entities[e.id] = e
         self.entityAdded.emit(e.id)
 
@@ -135,11 +136,11 @@ class Document(QObject):
     def add_layer(self, name: str | None = None, color: str = "#e6e6e6") -> Layer:
         if name is None:
             n = len(self.layers)
-            while self.layer_by_name(f"Camada {n}"):
+            while self.layer_by_name(tr("Camada {n}").format(n=n)):
                 n += 1
-            name = f"Camada {n}"
+            name = tr("Camada {n}").format(n=n)
         elif self.layer_by_name(name):
-            raise ValueError(f"já existe uma camada chamada {name!r}")
+            raise ValueError(tr("já existe uma camada chamada {name!r}").format(name=name))
         layer = Layer(name=name, color=color)
         self.layers[layer.id] = layer
         self._touch_layers()
@@ -159,11 +160,11 @@ class Document(QObject):
 
     def can_remove_layer(self, lid: str) -> tuple[bool, str]:
         if lid == "0":
-            return False, "A camada 0 não pode ser excluída."
+            return False, tr("A camada 0 não pode ser excluída.")
         if lid == self.current_layer:
-            return False, "A camada atual não pode ser excluída."
+            return False, tr("A camada atual não pode ser excluída.")
         if self.entities_on_layer(lid):
-            return False, "A camada contém objetos. Mova ou exclua os objetos antes."
+            return False, tr("A camada contém objetos. Mova ou exclua os objetos antes.")
         return True, ""
 
     def remove_layer(self, lid: str):
@@ -176,10 +177,10 @@ class Document(QObject):
     def rename_layer(self, lid: str, name: str):
         name = name.strip()
         if not name:
-            raise ValueError("O nome da camada não pode ser vazio.")
+            raise ValueError(tr("O nome da camada não pode ser vazio."))
         other = self.layer_by_name(name)
         if other and other.id != lid:
-            raise ValueError(f"Já existe uma camada chamada {name!r}.")
+            raise ValueError(tr("Já existe uma camada chamada {name!r}.").format(name=name))
         self.update_layer(lid, name=name)
 
     def update_layer(self, lid: str, **changes):
@@ -211,9 +212,9 @@ class Document(QObject):
 
     def load_dict(self, data: dict, path: str | None = None):
         if data.get("format") != FORMAT_NAME:
-            raise ValueError("Arquivo não é um projeto LeafDraw.")
+            raise ValueError(tr("Arquivo não é um projeto LeafDraw."))
         if data.get("version", 0) > FORMAT_VERSION:
-            raise ValueError("Projeto criado em uma versão mais nova do LeafDraw.")
+            raise ValueError(tr("Projeto criado em uma versão mais nova do LeafDraw."))
         layers = [Layer.from_dict(d) for d in data.get("layers", [])]
         entities = [Entity.from_dict(d) for d in data.get("entities", [])]
         self.layers = {l.id: l for l in layers}

@@ -17,6 +17,7 @@ from shapely.prepared import prep
 
 from leafdraw.core.geom import (Affine, ArcP, Seg, angle_of, arc_from_3_points, norm_angle, point_side,
                                 polar, sweep)
+from leafdraw.i18n import tr
 
 Point = tuple[float, float]
 SnapPoint = tuple[Point, str]  # (ponto, tipo: "end" | "mid" | "center" | "quad")
@@ -471,13 +472,13 @@ class Dimension(Entity):
 
 
 HATCH_PATTERNS = {
-    "solid": "Sólido",
-    "diagonal": "Diagonal",
-    "cross": "Cruzado",
-    "horizontal": "Linhas",
-    "grass": "Grama",
-    "dots": "Pontilhado",
-    "gravel": "Pedriscos",
+    "solid": tr("Sólido"),
+    "diagonal": tr("Diagonal"),
+    "cross": tr("Cruzado"),
+    "horizontal": tr("Linhas"),
+    "grass": tr("Grama"),
+    "dots": tr("Pontilhado"),
+    "gravel": tr("Pedriscos"),
 }
 
 
@@ -598,7 +599,7 @@ class SpotHeight(Entity):
         return replace(self, position=t.apply(self.position), text_height=self.text_height * t.scale)
 
 
-PLANTING_LAYOUTS = {"triangular": "Triangular (quincôncio)", "square": "Quadrado"}
+PLANTING_LAYOUTS = {"triangular": tr("Triangular (quincôncio)"), "square": tr("Quadrado")}
 MAX_PLANTING_POINTS = 200_000
 
 
@@ -771,16 +772,16 @@ ENTITY_TYPES: dict[str, type[Entity]] = {
 }
 
 KIND_NAMES = {
-    "line": "Linha",
-    "polyline": "Polilinha",
-    "circle": "Círculo",
-    "arc": "Arco",
-    "text": "Texto",
-    "dimension": "Cota",
-    "hatch": "Hachura",
-    "plant": "Planta",
-    "planting": "Maciço",
-    "contour": "Curva de nível",
-    "spot": "Cota de nível",
-    "elevation": "Vista (elevação)",
+    "line": tr("Linha"),
+    "polyline": tr("Polilinha"),
+    "circle": tr("Círculo"),
+    "arc": tr("Arco"),
+    "text": tr("Texto"),
+    "dimension": tr("Cota"),
+    "hatch": tr("Hachura"),
+    "plant": tr("Planta"),
+    "planting": tr("Maciço"),
+    "contour": tr("Curva de nível"),
+    "spot": tr("Cota de nível"),
+    "elevation": tr("Vista (elevação)"),
 }

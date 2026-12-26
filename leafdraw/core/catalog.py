@@ -16,15 +16,17 @@ import unicodedata
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from leafdraw.i18n import tr
+
 DEFAULT_CATALOG = Path(__file__).resolve().parent.parent / "resources" / "catalog.json"
 MODELS_DIR = DEFAULT_CATALOG.parent / "models"  # modelos 3D (.glb) que acompanham o LeafDraw
 PROJECT_MODELS_DIR = DEFAULT_CATALOG.parents[2] / "modelos"  # biblioteca de modelos ao rodar do código-fonte
 
 # Símbolos 2D/3D suportados.
-SYMBOLS = {"arvore": "Árvore", "palmeira": "Palmeira", "arbusto": "Arbusto", "forracao": "Forração"}
+SYMBOLS = {"arvore": tr("Árvore"), "palmeira": tr("Palmeira"), "arbusto": tr("Arbusto"), "forracao": tr("Forração")}
 
 # Origem da espécie em relação à flora brasileira ("" = não informada).
-ORIGENS = {"": "Não informada", "nativa": "Nativa", "exotica": "Exótica"}
+ORIGENS = {"": tr("Não informada"), "nativa": tr("Nativa"), "exotica": tr("Exótica")}
 
 # Desenho próprio (bloco importado): ((fechado, ((x, y), ...)), ...) em unidades normalizadas.
 # Planta: centrado na origem, cabe no raio 1. Vista: x em [-0,5; 0,5], y em [0; 1] (base no chão).
@@ -65,9 +67,9 @@ class Species:
             d[k] = drawing_from_json(d.get(k))
         sp = Species(**d)
         if sp.simbolo not in SYMBOLS:
-            raise ValueError(f"{sp.id}: símbolo desconhecido {sp.simbolo!r}")
+            raise ValueError(tr("{id}: símbolo desconhecido {simbolo!r}").format(id=sp.id, simbolo=sp.simbolo))
         if sp.origem not in ORIGENS:
-            raise ValueError(f"{sp.id}: origem desconhecida {sp.origem!r}")
+            raise ValueError(tr("{id}: origem desconhecida {origem!r}").format(id=sp.id, origem=sp.origem))
         return sp
 
 

@@ -15,6 +15,8 @@ import tempfile
 from functools import cache
 from pathlib import Path
 
+from leafdraw.i18n import tr
+
 EXE = "dwgconv.exe" if sys.platform == "win32" else "dwgconv"
 DWG_VERSION = "R2018"
 TIMEOUT = 600  # s
@@ -40,17 +42,19 @@ def available() -> bool:
 def _run(*args: str):
     exe = converter()
     if exe is None:
-        raise RuntimeError("Conversor DWG (dwgconv) não encontrado. Rodando do código-fonte, compile-o com "
-                           "\"cargo build --release\" em tools/dwgconv.")
+        raise RuntimeError(tr("Conversor DWG (dwgconv) não encontrado. Rodando do código-fonte, compile-o com "
+                              "\"cargo build --release\" em tools/dwgconv."))
     flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
     try:
         r = subprocess.run([exe, *args], capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=TIMEOUT, creationflags=flags)
     except subprocess.TimeoutExpired:
-        raise RuntimeError(f"A conversão DWG passou de {TIMEOUT // 60} minutos e foi interrompida.") from None
+        raise RuntimeError(tr("A conversão DWG passou de {minutes} minutos e foi interrompida.")
+                           .format(minutes=TIMEOUT // 60)) from None
     if r.returncode != 0:
         msg = r.stderr.strip().splitlines()
-        raise RuntimeError(msg[-1].removeprefix("erro: ") if msg else f"dwgconv terminou com código {r.returncode}")
+        raise RuntimeError(msg[-1].removeprefix("erro: ") if msg
+                           else tr("dwgconv terminou com código {returncode}").format(returncode=r.returncode))
 
 
 def read_dwg(path: str):

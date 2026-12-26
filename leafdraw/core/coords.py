@@ -16,6 +16,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from leafdraw.i18n import tr
+
 Point = tuple[float, float]
 
 
@@ -39,7 +41,7 @@ def parse_input(text: str, base: Point | None = None, prefer_value: bool = False
     ``2,5`` é lido como 2.5 e não como o ponto (2, 5)."""
     t = text.strip()
     if not t:
-        raise ValueError("entrada vazia")
+        raise ValueError(tr("entrada vazia"))
     rel = t.startswith("@")
     body = t[1:].strip() if rel else t
     origin = base if (rel and base is not None) else (0.0, 0.0)
@@ -66,7 +68,7 @@ def parse_input(text: str, base: Point | None = None, prefer_value: bool = False
     except ValueError:
         pass
     if rel:
-        raise ValueError(f"coordenada inválida: {text!r}")
+        raise ValueError(tr("coordenada inválida: {text!r}").format(text=text))
     return ParsedInput("text", text=t)
 
 

@@ -11,6 +11,8 @@ import uuid
 from dataclasses import dataclass, field, fields, replace
 from typing import ClassVar
 
+from leafdraw.i18n import tr
+
 PAPER_SIZES = {"A0": (1189.0, 841.0), "A1": (841.0, 594.0), "A2": (594.0, 420.0), "A3": (420.0, 297.0),
                "A4": (297.0, 210.0)}
 STANDARD_SCALES = [1, 2, 5, 10, 20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000, 1250,
@@ -80,7 +82,7 @@ class SheetElement:
 @dataclass(kw_only=True)
 class ViewportElement(SheetElement):
     kind: ClassVar[str] = "viewport"
-    label: ClassVar[str] = "Janela de vista"
+    label: ClassVar[str] = tr("Janela de vista")
 
     center: tuple[float, float] = (0.0, 0.0)  # ponto do modelo no centro da janela (m)
     scale: int = 100  # 1:scale
@@ -109,15 +111,15 @@ class ViewportElement(SheetElement):
 @dataclass(kw_only=True)
 class TitleBlockElement(SheetElement):
     kind: ClassVar[str] = "titleblock"
-    label: ClassVar[str] = "Carimbo"
+    label: ClassVar[str] = tr("Carimbo")
 
 
 @dataclass(kw_only=True)
 class PlantTableElement(SheetElement):
     kind: ClassVar[str] = "planttable"
-    label: ClassVar[str] = "Quadro de vegetação"
+    label: ClassVar[str] = tr("Quadro de vegetação")
 
-    title: str = "QUADRO DE VEGETAÇÃO"
+    title: str = tr("QUADRO DE VEGETAÇÃO")
     text_height: float = 2.0  # mm
     show_areas: bool = True
 
@@ -125,9 +127,9 @@ class PlantTableElement(SheetElement):
 @dataclass(kw_only=True)
 class TextElement(SheetElement):
     kind: ClassVar[str] = "text"
-    label: ClassVar[str] = "Texto"
+    label: ClassVar[str] = tr("Texto")
 
-    text: str = "Texto"
+    text: str = tr("Texto")
     text_height: float = 3.5  # mm
     bold: bool = False
 
@@ -135,7 +137,7 @@ class TextElement(SheetElement):
 @dataclass(kw_only=True)
 class NorthElement(SheetElement):
     kind: ClassVar[str] = "north"
-    label: ClassVar[str] = "Norte"
+    label: ClassVar[str] = tr("Norte")
 
     rotation: float = 0.0  # graus, anti-horário
 
@@ -143,7 +145,7 @@ class NorthElement(SheetElement):
 @dataclass(kw_only=True)
 class ScaleBarElement(SheetElement):
     kind: ClassVar[str] = "scalebar"
-    label: ClassVar[str] = "Escala gráfica"
+    label: ClassVar[str] = tr("Escala gráfica")
 
     length_m: float = 10.0
     divisions: int = 5
@@ -159,7 +161,7 @@ ELEMENT_TYPES: dict[str, type[SheetElement]] = {
 @dataclass(kw_only=True)
 class Sheet:
     id: str = field(default_factory=new_id)
-    name: str = "Planta de paisagismo"
+    name: str = tr("Planta de paisagismo")
     paper: str = "A1"
     orientation: str = "landscape"
     elements: list[SheetElement] = field(default_factory=list)
@@ -205,7 +207,7 @@ class Sheet:
                      elements=[SheetElement.from_dict(e) for e in d.get("elements", [])])
 
 
-def default_sheet(bounds, name: str = "Planta de paisagismo", paper: str = "A1",
+def default_sheet(bounds, name: str = tr("Planta de paisagismo"), paper: str = "A1",
                   orientation: str = "landscape") -> Sheet:
     """Folha com carimbo, quadro de vegetação, norte, escala gráfica e uma janela
     de vista enquadrando ``bounds`` (xmin, ymin, xmax, ymax do modelo)."""
@@ -250,11 +252,11 @@ def nice_bar_length(scale: int, max_mm: float) -> float:
 
 
 PROJECT_FIELDS = [
-    ("projeto", "Projeto"),
-    ("cliente", "Cliente"),
-    ("endereco", "Endereço"),
-    ("autor", "Responsável técnico"),
-    ("registro", "Registro (CAU/CREA)"),
-    ("data", "Data"),
-    ("revisao", "Revisão"),
+    ("projeto", tr("Projeto")),
+    ("cliente", tr("Cliente")),
+    ("endereco", tr("Endereço")),
+    ("autor", tr("Responsável técnico")),
+    ("registro", tr("Registro (CAU/CREA)")),
+    ("data", tr("Data")),
+    ("revisao", tr("Revisão")),
 ]
