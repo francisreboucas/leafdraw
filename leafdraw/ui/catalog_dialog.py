@@ -72,7 +72,8 @@ class CatalogDialog(QDialog):
         self.f_cientifico = QLineEdit()
         self.f_categoria = QComboBox()
         self.f_categoria.setEditable(True)
-        self.f_categoria.addItems(catalog.categories())
+        for text in catalog.categories():  # o valor gravado na espécie é o texto original
+            self.f_categoria.addItem(tr(text), text)
         self.f_altura = _spin(120)
         self.f_copa = _spin(60)
         self.f_cor = QPushButton()
@@ -153,7 +154,7 @@ class CatalogDialog(QDialog):
         self.list.blockSignals(True)
         self.list.clear()
         for sp in sorted(self.catalog.all(), key=lambda s: (s.categoria, s.nome_popular)):
-            it = QListWidgetItem(sp_icon(sp), f"{sp.nome_popular}  —  {sp.categoria}")
+            it = QListWidgetItem(sp_icon(sp), f"{sp.nome_popular}  —  {tr(sp.categoria)}")
             it.setData(ROLE_ID, sp.id)
             it.setToolTip(sp.nome_cientifico)
             self.list.addItem(it)
@@ -184,7 +185,7 @@ class CatalogDialog(QDialog):
         self.origin.setText(tr("Fonte: {origin} · id {id}").format(origin=tr(origin), id=sp.id))
         self.f_popular.setText(sp.nome_popular)
         self.f_cientifico.setText(sp.nome_cientifico)
-        self.f_categoria.setCurrentText(sp.categoria)
+        self.f_categoria.setCurrentText(tr(sp.categoria))
         self.f_origem.setCurrentIndex(list(ORIGENS).index(sp.origem))
         self.f_altura.setValue(sp.altura)
         self.f_copa.setValue(sp.copa)
@@ -254,10 +255,12 @@ class CatalogDialog(QDialog):
             status.setText(tr("Bloco importado") if custom else tr("Automático"))
             auto.setEnabled(custom)
 
-    def _insolation(self) -> str:
-        text = self.f_insol.currentText().strip()
-        i = self.f_insol.findText(text)
-        return self.f_insol.itemData(i) if i >= 0 else text
+    @staticmethod
+    def _stored_text(combo: QComboBox) -> str:
+        """Valor a gravar: o texto original do item mostrado traduzido, ou o que o usuário digitou."""
+        text = combo.currentText().strip()
+        i = combo.findText(text)
+        return (combo.itemData(i) if i >= 0 else None) or text  # item criado com Enter não tem itemData
 
     def _set_drawing(self, kind: str, drawing):
         self._drawings[kind] = drawing
@@ -331,13 +334,13 @@ class CatalogDialog(QDialog):
     def _form_species(self, sid: str) -> Species | None:
         popular = self.f_popular.text().strip()
         cientifico = self.f_cientifico.text().strip()
-        categoria = self.f_categoria.currentText().strip()
+        categoria = self._stored_text(self.f_categoria)
         if not popular or not cientifico or not categoria:
             QMessageBox.warning(self, tr("Catálogo"), tr("Preencha nome popular, nome científico e categoria."))
             return None
         return Species(id=sid, nome_popular=popular, nome_cientifico=cientifico, categoria=categoria,
                        altura=self.f_altura.value(), copa=self.f_copa.value(), cor=self._color,
-                       simbolo=self.f_simbolo.currentData(), insolacao=self._insolation(),
+                       simbolo=self.f_simbolo.currentData(), insolacao=self._stored_text(self.f_insol),
                        origem=self.f_origem.currentData(),
                        notas=self.f_notas.toPlainText().strip(), desenho_planta=self._drawings["planta"],
                        desenho_vista=self._drawings["vista"], modelo_3d=self.f_modelo.text().strip())
@@ -354,7 +357,7 @@ class CatalogDialog(QDialog):
 
     def _new(self):
         sp = Species(id=self.catalog.new_id("nova especie"), nome_popular=tr("Nova espécie"),
-                     nome_cientifico="Genus species", categoria=self.f_categoria.currentText() or "Árvores",
+                     nome_cientifico="Genus species", categoria=self._stored_text(self.f_categoria) or "Árvores",
                      altura=3.0, copa=2.0, cor="#6cc070")
         self.catalog.upsert(sp)
         self.changed = True

@@ -127,6 +127,32 @@ def test_tr_translates_and_falls_back(english):
     assert i18n.tr("Camadas", "sem contexto cadastrado") == "Layers"
 
 
+def test_catalog_editor_shows_translation_and_stores_portuguese():
+    """Em processo à parte: os widgets exigem QApplication e outros testes criam só um QGuiApplication."""
+    script = r"""
+from leafdraw.app import create_app
+app = create_app([])
+from leafdraw.core.catalog import PlantCatalog
+from leafdraw.ui.catalog_dialog import CatalogDialog
+catalog = PlantCatalog.load()
+dlg = CatalogDialog(catalog)
+sp = next(s for s in catalog.all() if s.categoria == "Árvores")
+dlg._load(sp)
+assert dlg.f_categoria.currentText() == "Trees"
+saved = dlg._form_species(sp.id)
+assert (saved.categoria, saved.insolacao) == (sp.categoria, sp.insolacao)
+for combo, field in ((dlg.f_categoria, "categoria"), (dlg.f_insol, "insolacao")):
+    combo.setCurrentText("Texto livre")
+    assert getattr(dlg._form_species(sp.id), field) == "Texto livre"
+    combo.addItem("Texto livre")  # Enter no campo editável cria um item sem itemData
+    assert getattr(dlg._form_species(sp.id), field) == "Texto livre"
+print("OK")
+"""
+    out = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, cwd=ROOT, timeout=120,
+                         env={**os.environ, "LEAFDRAW_LANG": "en", "QT_QPA_PLATFORM": "offscreen"})
+    assert out.returncode == 0 and "OK" in out.stdout, out.stderr
+
+
 def test_portuguese_is_the_identity():
     before = i18n.language()
     i18n.set_language("pt")

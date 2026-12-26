@@ -1117,7 +1117,7 @@ class PlantRowTool(DrawTool):
         if self.path_item is None:
             return tr("Plantas em linha ({name}): clique numa linha, polilinha, arco ou círculo").format(
                 name=self.species.nome_popular)
-        mode = tr("das pontas") if PlantRowTool.from_ends else "centralizado"
+        mode = tr("das pontas") if PlantRowTool.from_ends else tr("centralizado")
         n = len(self._positions())
         return tr("Plantas em linha: {n} × {name} a cada {spacing} m ({mode}). Enter confirma "
                   "[número = espaçamento; P = pontas/centralizado]").format(

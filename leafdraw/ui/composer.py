@@ -732,7 +732,7 @@ class SheetComposer(QWidget):
             QMessageBox.information(self, "PDF", tr("Crie uma folha primeiro."))
             return False
         if path is None:
-            base = os.path.splitext(self.doc.file_path)[0] if self.doc.file_path else "pranchas"
+            base = os.path.splitext(self.doc.file_path)[0] if self.doc.file_path else tr("pranchas")
             path, _ = QFileDialog.getSaveFileName(self, tr("Exportar PDF"), base + ".pdf", "PDF (*.pdf)")
             if not path:
                 return False

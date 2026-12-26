@@ -507,7 +507,8 @@ class MainWindow(QMainWindow):
         self.schedule_dock.raise_()
 
     def export_schedule(self):
-        base = os.path.splitext(self.doc.file_path)[0] if self.doc.file_path else os.path.join(self._last_dir(), "projeto")
+        base = (os.path.splitext(self.doc.file_path)[0] if self.doc.file_path
+                else os.path.join(self._last_dir(), tr("projeto")))
         path, _ = QFileDialog.getSaveFileName(self, tr("Exportar quantitativos"), base + tr(" - quantitativos.csv"),
                                               "CSV (*.csv)")
         if not path:
@@ -657,7 +658,8 @@ class MainWindow(QMainWindow):
 
     def export_cad(self):
         filters = "DXF (*.dxf)" + (";;DWG (*.dwg)" if dwg_supported() else "")
-        base = os.path.splitext(self.doc.file_path)[0] if self.doc.file_path else os.path.join(self._last_dir(), "desenho")
+        base = (os.path.splitext(self.doc.file_path)[0] if self.doc.file_path
+                else os.path.join(self._last_dir(), tr("desenho")))
         path, _ = QFileDialog.getSaveFileName(self, tr("Exportar desenho"), base + ".dxf", filters)
         if not path:
             return
