@@ -1,9 +1,10 @@
 import math
+from dataclasses import replace
 
 import numpy as np
 import pytest
 
-from leafdraw.core.catalog import default_catalog
+from leafdraw.core.catalog import PlantCatalog, default_catalog
 from leafdraw.core.commands import AddEntities
 from leafdraw.core.document import Document
 from leafdraw.core.entities import Contour, Hatch, Line, Plant
@@ -27,12 +28,14 @@ def test_plant_models_are_deterministic_and_typed():
 def test_scene_drapes_on_terrain():
     doc = Document()
     slope = [Contour(vertices=[(x, -10), (x, 30)], elevation=x / 10) for x in (0, 10, 20)]
-    tree = Plant(position=(15, 5), species="handroanthus-albus", canopy=6, height=10)
+    # espécie sem modelo 3D: a árvore usa a forma procedural (tronco em "cylinder")
+    sp = replace(default_catalog().get("handroanthus-albus"), modelo_3d="")
+    tree = Plant(position=(15, 5), species=sp.id, canopy=6, height=10)
     line = Line(p1=(0, 0), p2=(20, 0))
     grass = Hatch(loops=[[(2, 2), (18, 2), (18, 8), (2, 8)]], pattern="grass")
     doc.undo_stack.push(AddEntities(doc, [*slope, tree, line, grass]))
     zm = ZMap(Terrain.from_entities(slope), 2.0)
-    sa = build_scene(doc.entities.values(), doc, default_catalog(), zm, {tree.id})
+    sa = build_scene(doc.entities.values(), doc, PlantCatalog([sp]), zm, {tree.id})
     trunk = sa.instances["cylinder"][0]
     assert trunk[2] == pytest.approx(3.0)  # 1,5 m × exagero 2
     zs = [row[2] for row in sa.lines]

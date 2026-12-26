@@ -6,7 +6,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from leafdraw.core.catalog import default_catalog
+from leafdraw.core.catalog import PlantCatalog, default_catalog
 from leafdraw.core.document import Document
 from leafdraw.core.entities import Plant
 from leafdraw.core.gltf import GltfError, cached_model, load_model, parse, write_glb
@@ -106,9 +106,8 @@ def test_gltf_json_with_external_bin(tmp_path):
 def test_species_with_model_uses_glb_instances(tmp_path):
     path = tmp_path / "arvore.glb"
     write_glb(path, [QUAD])
-    cat = default_catalog()
-    sp = cat.get("handroanthus-albus")
-    cat._user[sp.id] = replace(sp, modelo_3d=str(path))
+    sp = default_catalog().get("handroanthus-albus")
+    cat = PlantCatalog([sp], [replace(sp, modelo_3d=str(path))])  # próprio: o catálogo padrão é compartilhado
     doc = Document()
     plant = Plant(position=(3, 4), species=sp.id, canopy=6, height=10)
     doc.entities[plant.id] = plant
@@ -119,7 +118,7 @@ def test_species_with_model_uses_glb_instances(tmp_path):
     assert (x, y, z) == (3, 4, 0) and sx == pytest.approx(3, rel=0.1) and sz == pytest.approx(10, rel=0.1)
     assert str(path) in sa.models and not sa.model_errors
     # arquivo sumiu: volta à forma procedural e avisa
-    cat._user[sp.id] = replace(sp, modelo_3d=str(tmp_path / "sumiu.glb"))
+    cat = PlantCatalog([sp], [replace(sp, modelo_3d=str(tmp_path / "sumiu.glb"))])
     sa = build_scene([plant], doc, cat, ZMap(None))
     assert sa.instances["bush"] and sa.model_errors
 
